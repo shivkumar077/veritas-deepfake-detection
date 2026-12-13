@@ -1,0 +1,25 @@
+{
+  "split": "val",
+  "positive_class": "FAKE",
+  "positive_class_id": 1,
+  "threshold": 0.5,
+  "samples": 255,
+  "accuracy": 0.623529,
+  "precision": 0.833333,
+  "recall": 0.65,
+  "f1_score": 0.730337,
+  "roc_auc": 0.635818,
+  "confusion_matrix": {
+    "labels": [
+      "REAL (0)",
+      "FAKE (1)"
+    ],
+    "tn_real_correct": 29,
+    "fp_real_as_fake": 26,
+    "fn_fake_as_real": 70,
+    "tp_fake_correct": 130
+  },
+  "note": "Validation metrics are used for checkpoint selection and monitoring only. They do NOT represent final held-out test performance.",
+  "best_epoch": 1,
+  "best_val_loss": 0.663229
+}

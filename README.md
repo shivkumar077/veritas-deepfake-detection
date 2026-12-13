@@ -156,6 +156,37 @@ streamlit run app/streamlit_app.py
 
 *(Deepfake prediction is intentionally not active yet; accepted videos display a "Model training in progress" notice.)*
 
+### Phase 3A — MobileNetV2 Transfer Learning (Frozen Base, CPU)
+
+Training uses **only** the `train` and `val` partitions from `data/processed/frames_metadata.csv`. The held-out `test` split (`270` frames) is never loaded or used during training.
+
+- **Backbone:** `MobileNetV2` (`weights="imagenet"`, frozen: `2,257,984` non-trainable params)
+- **Head:** `GlobalAveragePooling2D` → `Dropout(0.3)` → `Dense(1, sigmoid)` (`1,281` trainable params; total `2,259,265`)
+- **Input & preprocessing:** `224×224×3` RGB with embedded `mobilenet_v2.preprocess_input` (`[0, 255]` → `[-1, 1]`)
+- **Label mapping:** `REAL = 0`, `FAKE = 1` (positive class; sigmoid output = `P(FAKE)`, default threshold `0.5`)
+- **Observed manifest counts:** `train`: `1,460` (`270` REAL, `1,190` FAKE) | `val`: `255` (`55` REAL, `200` FAKE) | `test` excluded: `270`
+- **Class weights (train only, balanced):** `{0 (REAL): 2.703704, 1 (FAKE): 0.613445}`
+- **Configuration:** `batch_size=8` (chosen for ~0.73 GB free RAM on CPU), max `10` epochs, `Adam(lr=1e-4)`, `BinaryCrossentropy`, `EarlyStopping(patience=3)`, `ReduceLROnPlateau(factor=0.5, patience=2)`, `ModelCheckpoint(val_loss)`, `seed=42`
+- **Training-only augmentation:** horizontal flip, small rotation (`0.04`), mild brightness (`±12/255`) and contrast (`0.9–1.1`); validation is **never** augmented.
+- **Hardware note:** Native Windows TensorFlow `2.19.1` runs on **CPU only** (`RTX 3050` is not used natively on Windows Python 3.12). Training finished in `197.1 s` (stopped at epoch `4/10`, restored best epoch `1`).
+
+**Validation Results (best checkpoint, epoch 1, threshold = `0.5` — NOT final test performance):**
+
+| Metric | Value |
+|---|---:|
+| Validation Loss | `0.6632` |
+| Accuracy | `0.6235` |
+| Precision (`FAKE`) | `0.8333` |
+| Recall (`FAKE`) | `0.6500` |
+| F1-Score (`FAKE`) | `0.7303` |
+| ROC-AUC (sklearn) | `0.6358` |
+
+Run training:
+
+```powershell
+python -m src.training.train --batch-size 8 --epochs 10 --learning-rate 0.0001 --seed 42
+```
+
 ### Run Tests
 
 ```powershell
@@ -164,14 +195,13 @@ python -m pytest -v
 
 ## 8. Current Development Status
 
-**Upload Validation & Resource Protection: COMPLETE**
+**Phase 3A — MobileNetV2 Transfer Learning & Training: COMPLETE**
 
 - [x] Phase 0: Environment inspected, project structure & documentation created.
 - [x] Phase 1: `VERITAS\.venv` created, dependencies installed, DFDC sample dataset downloaded to `C:\VERITAS_DATA\raw\train_sample_videos`, integrity report saved (`reports/dataset_integrity.json`).
-- [x] GitHub repository initialized and initial commit pushed (`main`).
-- [x] Phase 2: All 400 videos rechecked (`397` usable: `76` REAL, `321` FAKE; `3` empty 0-byte videos recorded & excluded).
-- [x] Phase 2: Leakage-free group-level splits created (`train`: 292 videos / 171 groups, `val`: 51 videos / 36 groups, `test`: 54 videos / 36 groups; `seed=42`).
-- [x] Phase 2: `1,985` evenly spaced `224×224` RGB frames extracted (`0` failures) with verified zero video/group leakage (`reports/preprocessing_report.json`).
-- [x] Upload Validation & Resource Protection: Central config (`src/config.py`), `.streamlit/config.toml`, validator + safe temp-file/bounded sampler (`src/inference/upload_validator.py`), Streamlit upload UI (`app/streamlit_app.py`), and automated tests (`tests/test_upload_validation.py`).
-- [ ] Phase 3: MobileNetV2 transfer learning & evaluation.
+- [x] GitHub repository initialized and commits pushed (`main`).
+- [x] Phase 2: All 400 videos rechecked (`397` usable: `76` REAL, `321` FAKE; `3` empty 0-byte videos recorded & excluded), leakage-free splits created, `1,985` `224×224` RGB frames extracted (`reports/preprocessing_report.json`).
+- [x] Upload Validation & Resource Protection: Central config (`src/config.py`), `.streamlit/config.toml`, validator + safe temp-file/bounded sampler (`src/inference/upload_validator.py`), Streamlit upload UI (`app/streamlit_app.py`).
+- [x] Phase 3A: Frozen-base MobileNetV2 baseline trained on CPU (`models/mobilenetv2_best.keras`, local/git-ignored), validation metrics & plots generated (`reports/validation_metrics.json`, `reports/training_history.json`, `reports/training_config.json`).
+- [ ] Phase 3B: Held-out test-set evaluation & optional fine-tuning / face-cropping improvements.
 - [ ] Phase 4: Fuzzy-rule-based risk scoring & full Streamlit inference integration.

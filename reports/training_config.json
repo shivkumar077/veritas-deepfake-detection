@@ -1,0 +1,99 @@
+{
+  "generated_at_utc": "2026-12-13T11:09:53.667089+00:00",
+  "tensorflow_version": "2.19.1",
+  "devices": [
+    "/physical_device:CPU:0"
+  ],
+  "seed": 42,
+  "architecture": {
+    "backbone": "MobileNetV2",
+    "weights": "imagenet",
+    "base_frozen": true,
+    "input_shape": [
+      224,
+      224,
+      3
+    ],
+    "preprocessing": "mobilenet_v2.preprocess_input ([0, 255] -> [-1, 1])",
+    "head": [
+      "GlobalAveragePooling2D",
+      "Dropout(0.3)",
+      "Dense(1, sigmoid)"
+    ],
+    "total_params": 2259265,
+    "trainable_params": 1281,
+    "non_trainable_params": 2257984
+  },
+  "label_mapping": {
+    "REAL": 0,
+    "FAKE": 1
+  },
+  "id_to_label": {
+    "0": "REAL",
+    "1": "FAKE"
+  },
+  "positive_class": "FAKE",
+  "classification_threshold": 0.5,
+  "class_weights_train_only": {
+    "0": 2.703704,
+    "1": 0.613445
+  },
+  "hyperparameters": {
+    "batch_size": 8,
+    "max_epochs": 10,
+    "epochs_ran": 4,
+    "best_epoch": 1,
+    "optimizer": "Adam",
+    "initial_learning_rate": 0.0001,
+    "loss": "BinaryCrossentropy",
+    "early_stopping": {
+      "monitor": "val_loss",
+      "patience": 3,
+      "restore_best_weights": true
+    },
+    "reduce_lr_on_plateau": {
+      "monitor": "val_loss",
+      "factor": 0.5,
+      "patience": 2,
+      "min_lr": 1e-06
+    }
+  },
+  "augmentation_train_only": [
+    "RandomFlip('horizontal')",
+    "RandomRotation(0.04)",
+    "random_brightness(max_delta=12.0)",
+    "random_contrast(0.9, 1.1)"
+  ],
+  "dataset_summary": {
+    "manifest_path": "C:\\Users\\sk699\\OneDrive\\Desktop\\DEEPFAKE\\VERITAS\\data\\processed\\frames_metadata.csv",
+    "total_manifest_rows": 1985,
+    "test_rows_excluded": 270,
+    "leakage_check": {
+      "rows_checked": 1985,
+      "unique_videos": 397,
+      "unique_groups": 243,
+      "leaked_videos": 0,
+      "leaked_groups": 0
+    },
+    "train": {
+      "total": 1460,
+      "REAL": 270,
+      "FAKE": 1190,
+      "unique_videos": 292,
+      "unique_groups": 171
+    },
+    "val": {
+      "total": 255,
+      "REAL": 55,
+      "FAKE": 200,
+      "unique_videos": 51,
+      "unique_groups": 36
+    }
+  },
+  "training_time_seconds": 197.05,
+  "model_artifact": "C:\\Users\\sk699\\OneDrive\\Desktop\\DEEPFAKE\\VERITAS\\models\\mobilenetv2_best.keras",
+  "plots_saved": [
+    "C:\\Users\\sk699\\OneDrive\\Desktop\\DEEPFAKE\\VERITAS\\reports\\figures\\training_loss.png",
+    "C:\\Users\\sk699\\OneDrive\\Desktop\\DEEPFAKE\\VERITAS\\reports\\figures\\training_accuracy.png"
+  ]
+}
