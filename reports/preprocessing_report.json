@@ -1,0 +1,160 @@
+{
+  "generated_at_utc": "2026-12-13T09:50:51.528846+00:00",
+  "raw_dataset_dir": "C:\\VERITAS_DATA\\raw\\train_sample_videos",
+  "processed_dir": "C:\\Users\\sk699\\OneDrive\\Desktop\\DEEPFAKE\\VERITAS\\data\\processed",
+  "frames_dir": "C:\\Users\\sk699\\OneDrive\\Desktop\\DEEPFAKE\\VERITAS\\data\\processed\\frames",
+  "manifests": {
+    "video_splits_csv": "C:\\Users\\sk699\\OneDrive\\Desktop\\DEEPFAKE\\VERITAS\\data\\processed\\video_splits.csv",
+    "split_summary_json": "C:\\Users\\sk699\\OneDrive\\Desktop\\DEEPFAKE\\VERITAS\\data\\processed\\split_summary.json",
+    "frames_metadata_csv": "C:\\Users\\sk699\\OneDrive\\Desktop\\DEEPFAKE\\VERITAS\\data\\processed\\frames_metadata.csv"
+  },
+  "configuration": {
+    "seed": 42,
+    "target_ratios": {
+      "train": 0.7,
+      "val": 0.15,
+      "test": 0.15
+    },
+    "frames_per_video": 5,
+    "image_size": [
+      224,
+      224
+    ],
+    "color_space": "RGB",
+    "format": "JPEG",
+    "sampling_method": "evenly_spaced_across_video"
+  },
+  "dataset_counts": {
+    "total_metadata_entries": 400,
+    "metadata_real": 77,
+    "metadata_fake": 323,
+    "metadata_warnings": [],
+    "usable_videos": 397,
+    "usable_real": 76,
+    "usable_fake": 321,
+    "unreadable_videos": 3,
+    "unique_groups_usable": 243
+  },
+  "watched_previously_empty_files": [
+    {
+      "video_filename": "crezycjqyk.mp4",
+      "label": "REAL",
+      "original_video": null,
+      "group_id": "crezycjqyk.mp4",
+      "size_bytes": 0,
+      "reason": "File is empty (0 bytes)",
+      "readable": false
+    },
+    {
+      "video_filename": "crzfebnfgb.mp4",
+      "label": "FAKE",
+      "original_video": "wgmbcqfgkp.mp4",
+      "group_id": "wgmbcqfgkp.mp4",
+      "size_bytes": 0,
+      "reason": "File is empty (0 bytes)",
+      "readable": false
+    },
+    {
+      "video_filename": "cthdnahrkh.mp4",
+      "label": "FAKE",
+      "original_video": "vrsinxahfh.mp4",
+      "group_id": "vrsinxahfh.mp4",
+      "size_bytes": 0,
+      "reason": "File is empty (0 bytes)",
+      "readable": false
+    }
+  ],
+  "unreadable_videos": [
+    {
+      "video_filename": "crezycjqyk.mp4",
+      "label": "REAL",
+      "original_video": null,
+      "group_id": "crezycjqyk.mp4",
+      "size_bytes": 0,
+      "reason": "File is empty (0 bytes)"
+    },
+    {
+      "video_filename": "crzfebnfgb.mp4",
+      "label": "FAKE",
+      "original_video": "wgmbcqfgkp.mp4",
+      "group_id": "wgmbcqfgkp.mp4",
+      "size_bytes": 0,
+      "reason": "File is empty (0 bytes)"
+    },
+    {
+      "video_filename": "cthdnahrkh.mp4",
+      "label": "FAKE",
+      "original_video": "vrsinxahfh.mp4",
+      "group_id": "vrsinxahfh.mp4",
+      "size_bytes": 0,
+      "reason": "File is empty (0 bytes)"
+    }
+  ],
+  "splits": {
+    "video_counts": {
+      "train": {
+        "total": 292,
+        "REAL": 54,
+        "FAKE": 238,
+        "groups": 171
+      },
+      "val": {
+        "total": 51,
+        "REAL": 11,
+        "FAKE": 40,
+        "groups": 36
+      },
+      "test": {
+        "total": 54,
+        "REAL": 11,
+        "FAKE": 43,
+        "groups": 36
+      }
+    },
+    "actual_proportions": {
+      "train": 0.7355,
+      "val": 0.1285,
+      "test": 0.136
+    },
+    "proportion_note": "Splits are assigned at the source-group level (keeping original REAL videos together with all manipulated FAKE variants) and stratified by group type (real_only, fake_only, mixed). Minor deviations from 70/15/15 occur because different groups contain different numbers of videos."
+  },
+  "frames": {
+    "total_extracted": 1985,
+    "per_split": {
+      "train": {
+        "total": 1460,
+        "REAL": 270,
+        "FAKE": 1190
+      },
+      "val": {
+        "total": 255,
+        "REAL": 55,
+        "FAKE": 200
+      },
+      "test": {
+        "total": 270,
+        "REAL": 55,
+        "FAKE": 215
+      }
+    },
+    "video_extraction_failures": [],
+    "frame_extraction_failures": []
+  },
+  "leakage_verification": {
+    "video_level": {
+      "rows_checked": 397,
+      "unique_videos": 397,
+      "unique_groups": 243,
+      "leaked_videos": 0,
+      "leaked_groups": 0
+    },
+    "frame_level": {
+      "rows_checked": 1985,
+      "unique_videos": 397,
+      "unique_groups": 243,
+      "leaked_videos": 0,
+      "leaked_groups": 0
+    },
+    "passed": true
+  }
+}

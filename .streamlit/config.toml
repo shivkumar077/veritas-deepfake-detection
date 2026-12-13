@@ -1,0 +1,3 @@
+[server]
+# Enforce the 200 MB upload limit at the Streamlit server layer as well.
+maxUploadSize = 200

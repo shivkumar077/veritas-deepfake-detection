@@ -113,15 +113,48 @@ pip install -r requirements.txt
 python -m src.data.validate_dataset
 ```
 
-### Run Leakage-Free Split & Frame Extraction (once dataset is extracted)
+### Run Phase 2 Preprocessing (Integrity Check, Leakage-Free Splits & Frame Extraction)
+
+The DFDC sample dataset is stored outside OneDrive and Git at `C:\VERITAS_DATA\raw\train_sample_videos`.
 
 ```powershell
-# Splits only (no frames extracted yet)
-python -m src.data.pipeline --raw-dir data/raw --output-dir data/processed
-
-# Splits + 224x224 frame extraction (10 frames per video)
-python -m src.data.pipeline --raw-dir data/raw --output-dir data/processed --extract-frames --frames-per-video 10
+python -m src.data.prepare_phase2
 ```
+
+This workflow:
+1. Rechecks all 400 `metadata.json` entries for file existence, size, and OpenCV decodability (excluding unreadable files and recording them without relabeling).
+2. Creates reproducible, group-aware, stratified 70/15/15 video-level splits (`seed=42`) saved to `data/processed/video_splits.csv` and `data/processed/split_summary.json`.
+3. Extracts **5 evenly spaced `224×224` RGB JPEG frames** per usable video under `data/processed/frames/<split>/<label>/` and records full traceability in `data/processed/frames_metadata.csv`.
+4. Verifies zero video or group leakage across both the video splits and the frame manifest.
+5. Writes a complete summary to `reports/preprocessing_report.json`.
+
+> **Safety:** Re-running refuses to silently overwrite existing manifests unless `--force` is passed.
+
+### Upload Restrictions & Validation Workflow (Streamlit)
+
+All upload and resource-protection limits are defined centrally in `src/config.py` and enforced at both the Streamlit server layer (`.streamlit/config.toml`) and application layer (`src/inference/upload_validator.py`):
+
+| Limit | Configured Value |
+|---|---|
+| Max file size | **200 MB** (`maxUploadSize = 200` + precheck + chunked stream abort) |
+| Max duration | **300 seconds (5 minutes)** |
+| Max resolution | **1920 × 1080** (1080p envelope; supports landscape & portrait) |
+| Supported format | **MP4 only** (validated via OpenCV, not filename/MIME alone) |
+| Sampled frames | **5 evenly spaced `224×224` RGB frames** (lazy generator, bounded) |
+
+Validation workflow:
+1. Extension and file size are checked **before** writing any bytes to disk.
+2. Accepted uploads are streamed in 1 MiB chunks to a temporary `.mp4` file that is always deleted on exit (success, rejection, or error).
+3. OpenCV opens and decodes the first frame and validates FPS, width, height, frame count, duration, and resolution.
+4. Rejected files display a clear, path-free error message and are blocked from reaching frame extraction or inference.
+
+Run the upload-validation interface locally:
+
+```powershell
+streamlit run app/streamlit_app.py
+```
+
+*(Deepfake prediction is intentionally not active yet; accepted videos display a "Model training in progress" notice.)*
 
 ### Run Tests
 
@@ -131,17 +164,14 @@ python -m pytest -v
 
 ## 8. Current Development Status
 
-**Phase 0 — Project Foundation & Dataset Readiness: COMPLETE (pending dataset download)**
+**Upload Validation & Resource Protection: COMPLETE**
 
-- [x] Environment inspected and documented (`reports/environment_report.md`).
-- [x] Clean project structure created (`VERITAS/`).
-- [x] `requirements.txt` prepared for Windows 11 / Python 3.12 (CPU TensorFlow).
-- [x] Dataset access guide written (`reports/dataset_access_guide.md`).
-- [x] Modular metadata parser, leakage-free splitter, frame extractor, pipeline CLI, and dataset validator implemented.
-- [x] Starter notebooks created (outlines only).
-- [x] Unit tests for Phase 0 pipeline logic created and passing.
-- [ ] Kaggle account created & DFDC sample dataset downloaded to `data/raw/`.
-- [ ] Dependencies installed inside `.venv`.
-- [ ] Phase 1: EDA & Frame Extraction.
-- [ ] Phase 2: MobileNetV2 Transfer Learning & Evaluation.
-- [ ] Phase 3: Fuzzy-Rule-Based Risk Scoring & Streamlit App.
+- [x] Phase 0: Environment inspected, project structure & documentation created.
+- [x] Phase 1: `VERITAS\.venv` created, dependencies installed, DFDC sample dataset downloaded to `C:\VERITAS_DATA\raw\train_sample_videos`, integrity report saved (`reports/dataset_integrity.json`).
+- [x] GitHub repository initialized and initial commit pushed (`main`).
+- [x] Phase 2: All 400 videos rechecked (`397` usable: `76` REAL, `321` FAKE; `3` empty 0-byte videos recorded & excluded).
+- [x] Phase 2: Leakage-free group-level splits created (`train`: 292 videos / 171 groups, `val`: 51 videos / 36 groups, `test`: 54 videos / 36 groups; `seed=42`).
+- [x] Phase 2: `1,985` evenly spaced `224×224` RGB frames extracted (`0` failures) with verified zero video/group leakage (`reports/preprocessing_report.json`).
+- [x] Upload Validation & Resource Protection: Central config (`src/config.py`), `.streamlit/config.toml`, validator + safe temp-file/bounded sampler (`src/inference/upload_validator.py`), Streamlit upload UI (`app/streamlit_app.py`), and automated tests (`tests/test_upload_validation.py`).
+- [ ] Phase 3: MobileNetV2 transfer learning & evaluation.
+- [ ] Phase 4: Fuzzy-rule-based risk scoring & full Streamlit inference integration.

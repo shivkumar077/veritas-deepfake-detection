@@ -148,7 +148,7 @@ def main() -> int:
 
         image_size = (args.image_size, args.image_size)
         for row in split_rows:
-            frame_records, error = extract_frames_from_video(
+            frame_records, error, _frame_failures = extract_frames_from_video(
                 row,
                 output_root=frames_root,
                 frames_per_video=args.frames_per_video,
