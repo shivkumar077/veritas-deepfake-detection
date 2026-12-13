@@ -1,0 +1,43 @@
+# VERITAS — Python Dependencies (Windows 11, Python 3.12, CPU-only TensorFlow)
+#
+# Notes:
+# - Native Windows TensorFlow GPU support ended after TF 2.10 (which does not
+#   support Python 3.12). On native Windows, `tensorflow` installs the CPU build.
+# - Do NOT install nvidia-* or tensorflow[and-cuda] on native Windows.
+# - For optional GPU training later, use WSL2 (Ubuntu) or Google Colab / Kaggle.
+# - Create an isolated virtual environment first:
+#       python -m venv .venv
+#       .venv\Scripts\activate
+#       pip install -r requirements.txt
+
+# Core scientific stack
+numpy>=1.26.4,<2.2.0
+pandas>=2.2.0,<3.0.0
+scipy>=1.13.0,<2.0.0
+
+# Computer vision & image handling
+opencv-python>=4.9.0,<5.0.0
+Pillow>=10.3.0,<12.0.0
+
+# Deep learning (MobileNetV2 transfer learning; CPU build on native Windows)
+tensorflow>=2.18.0,<2.20.0
+
+# Classical ML utilities, splitting & evaluation metrics
+scikit-learn>=1.5.0,<2.0.0
+
+# Visualization
+matplotlib>=3.8.0,<4.0.0
+seaborn>=0.13.0,<1.0.0
+
+# Progress bars
+tqdm>=4.66.0,<5.0.0
+
+# Web interface (planned for later phase)
+streamlit>=1.36.0,<2.0.0
+
+# Notebooks (for exploration, preprocessing, training & evaluation)
+jupyter>=1.0.0,<2.0.0
+ipykernel>=6.29.0,<7.0.0
+
+# Testing
+pytest>=8.0.0,<10.0.0
