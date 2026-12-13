@@ -1,0 +1,79 @@
+{
+  "level": "frame",
+  "split": "test",
+  "positive_class": "FAKE",
+  "positive_class_id": 1,
+  "threshold": 0.5,
+  "samples": 270,
+  "accuracy": 0.655556,
+  "precision": 0.824468,
+  "recall": 0.72093,
+  "f1_score": 0.769231,
+  "roc_auc": 0.580973,
+  "confusion_matrix": {
+    "labels": [
+      "REAL (0)",
+      "FAKE (1)"
+    ],
+    "matrix": [
+      [
+        22,
+        33
+      ],
+      [
+        60,
+        155
+      ]
+    ],
+    "tn_real_correct": 22,
+    "fp_real_as_fake": 33,
+    "fn_fake_as_real": 60,
+    "tp_fake_correct": 155
+  },
+  "classification_report": {
+    "REAL": {
+      "precision": 0.2682926829268293,
+      "recall": 0.4,
+      "f1-score": 0.32116788321167883,
+      "support": 55.0
+    },
+    "FAKE": {
+      "precision": 0.824468085106383,
+      "recall": 0.7209302325581395,
+      "f1-score": 0.7692307692307693,
+      "support": 215.0
+    },
+    "accuracy": 0.6555555555555556,
+    "macro avg": {
+      "precision": 0.5463803840166062,
+      "recall": 0.5604651162790697,
+      "f1-score": 0.545199326221224,
+      "support": 270.0
+    },
+    "weighted avg": {
+      "precision": 0.711173095773511,
+      "recall": 0.6555555555555556,
+      "f1-score": 0.6779586998565101,
+      "support": 270.0
+    }
+  },
+  "evaluated_at_utc": "2026-12-13T12:37:09.010209+00:00",
+  "model_path": "C:\\Users\\sk699\\OneDrive\\Desktop\\DEEPFAKE\\VERITAS\\models\\mobilenetv2_best.keras",
+  "manifest_summary": {
+    "manifest_path": "C:\\Users\\sk699\\OneDrive\\Desktop\\DEEPFAKE\\VERITAS\\data\\processed\\frames_metadata.csv",
+    "total_manifest_rows": 1985,
+    "train_val_rows_excluded": 1715,
+    "leakage_check": {
+      "rows_checked": 1985,
+      "unique_videos": 397,
+      "unique_groups": 243,
+      "leaked_videos": 0,
+      "leaked_groups": 0
+    },
+    "test_frames": 270,
+    "test_real_frames": 55,
+    "test_fake_frames": 215,
+    "unique_test_videos": 54,
+    "unique_test_groups": 36
+  }
+}

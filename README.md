@@ -187,6 +187,28 @@ Run training:
 python -m src.training.train --batch-size 8 --epochs 10 --learning-rate 0.0001 --seed 42
 ```
 
+### Phase 3B — Held-Out Test Evaluation (Frame & Video Level)
+
+The best validation checkpoint (`models/mobilenetv2_best.keras`, epoch `1`) was evaluated **once** on the held-out `test` split (`270` frames / `54` videos / `36` groups, `0` overlap with train/val). Threshold remained fixed at `0.50` (`FAKE = 1` positive class).
+
+| Metric | Validation (Frame, `n=255`) | Test (Frame, `n=270`) | Test (Video Mean, `n=54`) |
+|---|---:|---:|---:|
+| Accuracy | `0.6235` | `0.6556` | `0.6852` |
+| Precision (`FAKE`) | `0.8333` | `0.8245` | `0.8250` |
+| Recall (`FAKE`) | `0.6500` | `0.7209` | `0.7674` |
+| F1-Score (`FAKE`) | `0.7303` | `0.7692` | `0.7952` |
+| ROC-AUC | `0.6358` | `0.5810` | `0.5835` |
+
+- **Frame-level CM:** `[[22, 33], [60, 155]]` | **Video-level CM:** `[[4, 7], [10, 33]]`
+- **Limitations:** Because the test split is `79.6%` `FAKE`, `ROC-AUC` (`0.581` frame / `0.584` video) is the most informative ranking metric — modestly above random chance (`0.50`) and **not** production-ready. Full-frame `224×224` resizing shrinks subtle facial manipulation cues; face cropping on original 1080p frames before resizing is recommended as a future experiment using train/val only.
+- See full analysis: [reports/evaluation_report.md](reports/evaluation_report.md).
+
+Run evaluation:
+
+```powershell
+python -m src.evaluation.evaluate
+```
+
 ### Run Tests
 
 ```powershell
@@ -195,13 +217,13 @@ python -m pytest -v
 
 ## 8. Current Development Status
 
-**Phase 3A — MobileNetV2 Transfer Learning & Training: COMPLETE**
+**Phase 3B — Held-Out Evaluation & Video-Level Predictions: COMPLETE**
 
 - [x] Phase 0: Environment inspected, project structure & documentation created.
 - [x] Phase 1: `VERITAS\.venv` created, dependencies installed, DFDC sample dataset downloaded to `C:\VERITAS_DATA\raw\train_sample_videos`, integrity report saved (`reports/dataset_integrity.json`).
 - [x] GitHub repository initialized and commits pushed (`main`).
 - [x] Phase 2: All 400 videos rechecked (`397` usable: `76` REAL, `321` FAKE; `3` empty 0-byte videos recorded & excluded), leakage-free splits created, `1,985` `224×224` RGB frames extracted (`reports/preprocessing_report.json`).
 - [x] Upload Validation & Resource Protection: Central config (`src/config.py`), `.streamlit/config.toml`, validator + safe temp-file/bounded sampler (`src/inference/upload_validator.py`), Streamlit upload UI (`app/streamlit_app.py`).
-- [x] Phase 3A: Frozen-base MobileNetV2 baseline trained on CPU (`models/mobilenetv2_best.keras`, local/git-ignored), validation metrics & plots generated (`reports/validation_metrics.json`, `reports/training_history.json`, `reports/training_config.json`).
-- [ ] Phase 3B: Held-out test-set evaluation & optional fine-tuning / face-cropping improvements.
-- [ ] Phase 4: Fuzzy-rule-based risk scoring & full Streamlit inference integration.
+- [x] Phase 3A: Frozen-base MobileNetV2 baseline trained on CPU (`models/mobilenetv2_best.keras`, local/git-ignored), validation metrics & plots generated.
+- [x] Phase 3B: Held-out frame-level & video-level evaluation completed (`reports/test_metrics.json`, `reports/video_level_metrics.json`, `reports/test_predictions.csv`, `reports/evaluation_report.md`, and 5 figures in `reports/figures/`).
+- [ ] Phase 4: Fuzzy-rule-based risk scoring & Streamlit inference integration.
