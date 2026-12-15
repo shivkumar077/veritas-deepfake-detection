@@ -16,10 +16,15 @@ Safety guarantees:
 
 from __future__ import annotations
 
+import hashlib
+import os
+import shutil
 import threading
+import urllib.request
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -35,6 +40,78 @@ from src.preprocessing.video_normalizer import (
 
 _inference_lock = threading.Lock()
 
+DEFAULT_DEV_ORIGINS: tuple[str, ...] = (
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+)
+
+
+def get_allowed_origins() -> list[str]:
+    """Parse comma-separated CORS origins from ``VERITAS_ALLOWED_ORIGINS``.
+
+    Falls back to local Vite development origins when unset or empty.
+    Wildcard ``*`` entries are ignored so production CORS stays explicit.
+    """
+    raw = os.environ.get("VERITAS_ALLOWED_ORIGINS", "")
+    parsed = [
+        origin.strip().rstrip("/")
+        for origin in raw.split(",")
+        if origin.strip() and origin.strip() != "*"
+    ]
+    return parsed if parsed else list(DEFAULT_DEV_ORIGINS)
+
+
+def ensure_model_checkpoint(model_path: Path = DEFAULT_MODEL_PATH) -> None:
+    """Download the trained checkpoint at startup if missing and ``VERITAS_MODEL_URL`` is set.
+
+    Optional ``VERITAS_MODEL_SHA256`` verifies file integrity; optional
+    ``VERITAS_MODEL_AUTH_TOKEN`` is sent as a Bearer header without logging secrets.
+    """
+    if model_path.exists():
+        return
+
+    model_url = os.environ.get("VERITAS_MODEL_URL", "").strip()
+    if not model_url:
+        return
+
+    parsed_url = urlparse(model_url)
+    if parsed_url.scheme not in ("https", "http"):
+        raise ValueError("VERITAS_MODEL_URL must use https:// or http://.")
+
+    expected_sha256 = os.environ.get("VERITAS_MODEL_SHA256", "").strip().lower()
+    auth_token = os.environ.get("VERITAS_MODEL_AUTH_TOKEN", "").strip()
+
+    headers = {"User-Agent": "VERITAS-Backend/1.0"}
+    if auth_token:
+        headers["Authorization"] = f"Bearer {auth_token}"
+
+    model_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = model_path.with_suffix(model_path.suffix + ".download.tmp")
+    hasher = hashlib.sha256()
+
+    try:
+        req = urllib.request.Request(model_url, headers=headers)
+        with urllib.request.urlopen(req, timeout=120) as response, tmp_path.open("wb") as out:
+            while True:
+                chunk = response.read(1024 * 1024)
+                if not chunk:
+                    break
+                hasher.update(chunk)
+                out.write(chunk)
+
+        if tmp_path.stat().st_size == 0:
+            raise ValueError("Downloaded model checkpoint is empty.")
+
+        if expected_sha256 and hasher.hexdigest().lower() != expected_sha256:
+            raise ValueError("Downloaded model checkpoint failed SHA-256 verification.")
+
+        shutil.move(str(tmp_path), str(model_path))
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+
 
 class _ModelRegistry:
     """Process-wide model cache loaded once at startup."""
@@ -47,6 +124,7 @@ class _ModelRegistry:
         if self.model is not None:
             return
         try:
+            ensure_model_checkpoint(model_path)
             self.model = load_trained_model(model_path)
             self.model_error = None
         except FileNotFoundError:
@@ -78,12 +156,7 @@ def create_app() -> FastAPI:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
-            "http://localhost:4173",
-            "http://127.0.0.1:4173",
-        ],
+        allow_origins=get_allowed_origins(),
         allow_credentials=False,
         allow_methods=["GET", "POST"],
         allow_headers=["*"],

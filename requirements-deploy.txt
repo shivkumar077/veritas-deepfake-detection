@@ -1,0 +1,21 @@
+# VERITAS — Production Backend Dependencies (Linux / Render)
+#
+# Minimal runtime dependencies required to serve `src.api.main:app` with
+# FastAPI, FFmpeg video normalization, MobileNetV2 inference, and Mamdani
+# fuzzy risk scoring. Excludes Streamlit, Jupyter, Matplotlib, Seaborn, and
+# test-only packages.
+
+# Core numerical stack
+numpy>=1.26.4,<2.2.0
+
+# Headless computer vision & bundled FFmpeg binary for Linux containers
+opencv-python-headless>=4.9.0,<5.0.0
+imageio-ffmpeg>=0.5.1,<1.0.0
+
+# Deep learning inference (MobileNetV2)
+tensorflow>=2.18.0,<2.20.0
+
+# FastAPI web server & multipart file uploads
+fastapi>=0.115.0,<1.0.0
+uvicorn>=0.30.0,<1.0.0
+python-multipart>=0.0.9,<1.0.0
