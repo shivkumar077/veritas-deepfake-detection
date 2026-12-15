@@ -1,5 +1,5 @@
 :root {
-  --font-serif: 'Cinzel', 'Georgia', 'Times New Roman', serif;
+  --font-serif: 'Syne', system-ui, -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --film-black: #070708;

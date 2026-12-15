@@ -344,17 +344,19 @@ body,
 .cinema-wordmark {
   margin: 0;
   font-family: var(--font-serif);
-  font-weight: 500;
-  font-size: clamp(2.65rem, 8.2vw, 6.9rem);
-  line-height: 0.94;
-  letter-spacing: 0.16em;
-  padding-left: 0.16em;
-  /* Warm atmospheric ivory with delicate cyan/crimson city reflections */
-  color: #e6dfd3;
-  text-shadow:
-    -2px 0 14px rgba(108, 210, 238, 0.18),
-    2px 0 16px rgba(220, 48, 52, 0.22),
-    0 14px 44px rgba(0, 0, 0, 0.78);
+  font-weight: 800;
+  font-size: clamp(2.6rem, 8vw, 6.8rem);
+  line-height: 0.92;
+  letter-spacing: 0.14em;
+  padding-left: 0.14em;
+  /* Cyber ice-cyan & steel metallic tone integrated with the neon city */
+  background: linear-gradient(180deg, #eff8fb 0%, #8de4f2 52%, #4c9eb2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(-2px 0 10px rgba(117, 229, 242, 0.24))
+    drop-shadow(2px 0 12px rgba(230, 36, 41, 0.22))
+    drop-shadow(0 12px 30px rgba(0, 0, 0, 0.85));
 }
 
 .cinema-tagline {
@@ -418,6 +420,9 @@ body,
   padding-left: inherit;
   pointer-events: none;
   opacity: 0;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
   will-change: transform, clip-path, opacity;
 }
 
