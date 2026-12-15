@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
+import { GlitchText } from './GlitchText';
 
 const GITHUB_REPO_URL = 'https://github.com/shivkumar077/veritas-deepfake-detection';
 
@@ -30,7 +31,14 @@ export function HowItWorks() {
   return (
     <section id="how-it-works" className="lab-section">
       <div className="lab-container how-stage">
-        <h2 className="lab-title">How It Works</h2>
+        <div className="lab-title-wrap">
+          <GlitchText
+            as="h2"
+            text="How It Works"
+            variant="section"
+            className="lab-title"
+          />
+        </div>
         <p className="how-lead">
           VERITAS inspects a video in four lightweight steps — normalizing the clip, sampling key
           frames, scoring each frame, and combining the signals into a single risk assessment.

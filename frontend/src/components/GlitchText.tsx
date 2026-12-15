@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-type GlitchVariant = 'wordmark' | 'tagline' | 'scroll';
+type GlitchVariant = 'wordmark' | 'tagline' | 'scroll' | 'section';
 
 interface GlitchTextProps {
   text: string;
-  as: 'h1' | 'p';
+  as: 'h1' | 'h2' | 'p';
   variant: GlitchVariant;
   className?: string;
 }
@@ -13,12 +13,14 @@ const BURST_DURATION_MS: Record<GlitchVariant, number> = {
   wordmark: 580,
   tagline: 440,
   scroll: 400,
+  section: 440,
 };
 
 const INITIAL_DELAY_MS: Record<GlitchVariant, number> = {
-  wordmark: 350,
-  tagline: 750,
-  scroll: 1100,
+  wordmark: 250,
+  tagline: 550,
+  scroll: 850,
+  section: 450,
 };
 
 export function GlitchText({
@@ -59,8 +61,8 @@ export function GlitchText({
         setIsGlitching(false);
         burstTimerRef.current = null;
 
-        // Automatic 1-2 second interval between bursts
-        const delayMs = 1000 + Math.floor(Math.random() * 1000);
+        // Automatic 1.0 - 1.5 second interval between bursts
+        const delayMs = 1000 + Math.floor(Math.random() * 500);
         nextBurstTimerRef.current = window.setTimeout(() => {
           nextBurstTimerRef.current = null;
           runCycle();

@@ -513,17 +513,21 @@ body::-webkit-scrollbar {
   animation: blackCutThin 440ms steps(1, end) both;
 }
 
-/* Scroll cue preset (400ms — crisp RED/WHITE/BLACK interruption) */
-.glitch-scroll.is-glitching {
+/* Scroll cue & section title presets (RED/WHITE/BLACK interruption) */
+.glitch-scroll.is-glitching,
+.glitch-section.is-glitching {
   animation: subCorrupt 400ms steps(1, end) both;
 }
-.glitch-scroll.is-glitching::before {
+.glitch-scroll.is-glitching::before,
+.glitch-section.is-glitching::before {
   animation: subRedTear 400ms steps(1, end) both;
 }
-.glitch-scroll.is-glitching::after {
+.glitch-scroll.is-glitching::after,
+.glitch-section.is-glitching::after {
   animation: subWhiteTear 400ms steps(1, end) both;
 }
-.glitch-scroll.is-glitching .glitch-cut {
+.glitch-scroll.is-glitching .glitch-cut,
+.glitch-section.is-glitching .glitch-cut {
   animation: blackCutThin 400ms steps(1, end) both;
 }
 
@@ -939,6 +943,15 @@ body::-webkit-scrollbar {
 .lab-container {
   width: min(880px, 92vw);
   margin: 0 auto;
+}
+
+.lab-title-wrap {
+  text-align: center;
+  margin: 0 0 1.75rem 0;
+}
+
+.lab-title-wrap .lab-title {
+  margin: 0;
 }
 
 .lab-title {

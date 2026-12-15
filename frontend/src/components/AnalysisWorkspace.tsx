@@ -1,6 +1,7 @@
 import { CheckCircle2, Eye, FileVideo, Loader2, RotateCcw, UploadCloud } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { AnalysisResponse } from '../types/analysis';
+import { GlitchText } from './GlitchText';
 import { ResultsPanel } from './ResultsPanel';
 
 const ACCEPTED_EXTS = ['.mp4', '.mov', '.avi', '.mkv', '.webm'];
@@ -119,7 +120,14 @@ export function AnalysisWorkspace() {
   return (
     <section id="workspace" className="lab-section">
       <div className="lab-container workspace-stage">
-        <h2 className="lab-title">Submit a video clip for inspection</h2>
+        <div className="lab-title-wrap">
+          <GlitchText
+            as="h2"
+            text="Submit a video clip for inspection"
+            variant="section"
+            className="lab-title"
+          />
+        </div>
 
         {/* Frosted Apple-style glass metadata pills */}
         <div className="glass-pills-row">

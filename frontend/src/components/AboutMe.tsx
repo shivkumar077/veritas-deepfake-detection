@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
+import { GlitchText } from './GlitchText';
 
 const SOCIALS = [
   {
@@ -63,7 +64,14 @@ export function AboutMe() {
   return (
     <section id="about-me" className="lab-section">
       <div className="lab-container about-stage">
-        <h2 className="lab-title">About Me</h2>
+        <div className="lab-title-wrap">
+          <GlitchText
+            as="h2"
+            text="About Me"
+            variant="section"
+            className="lab-title"
+          />
+        </div>
 
         <motion.div
           className="about-card"
