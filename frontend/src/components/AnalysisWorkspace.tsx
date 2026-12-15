@@ -1,4 +1,4 @@
-import { FileVideo, Loader2, UploadCloud } from 'lucide-react';
+import { CheckCircle2, Eye, FileVideo, Loader2, RotateCcw, UploadCloud } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { AnalysisResponse } from '../types/analysis';
 import { ResultsPanel } from './ResultsPanel';
@@ -8,13 +8,15 @@ const MAX_SIZE_MB = 200;
 const MAX_DURATION_SEC = 300;
 const SAMPLE_FRAMES = 5;
 
+type WorkspacePhase = 'idle' | 'analyzing' | 'done' | 'results';
+
 export function AnalysisWorkspace() {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [phase, setPhase] = useState<WorkspacePhase>('idle');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
 
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [uploadPct, setUploadPct] = useState<number>(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<AnalysisResponse | null>(null);
@@ -25,11 +27,25 @@ export function AnalysisWorkspace() {
     };
   }, [previewUrl]);
 
+  const handleClear = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl(null);
+    setSelectedFile(null);
+    setResult(null);
+    setErrorMsg(null);
+    setUploadPct(0);
+    setPhase('idle');
+    if (inputRef.current) {
+      inputRef.current.value = '';
+    }
+  };
+
   const handleFileSelected = (file: File | null) => {
     if (!file) return;
     setErrorMsg(null);
     setResult(null);
     setUploadPct(0);
+    setPhase('idle');
 
     const ext = file.name.includes('.') ? `.${file.name.split('.').pop()?.toLowerCase()}` : '';
     if (!ACCEPTED_EXTS.includes(ext)) {
@@ -58,8 +74,8 @@ export function AnalysisWorkspace() {
   };
 
   const runAnalysis = () => {
-    if (!selectedFile || isAnalyzing) return;
-    setIsAnalyzing(true);
+    if (!selectedFile || phase === 'analyzing') return;
+    setPhase('analyzing');
     setErrorMsg(null);
     setResult(null);
     setUploadPct(0);
@@ -77,21 +93,23 @@ export function AnalysisWorkspace() {
     };
 
     xhr.onload = () => {
-      setIsAnalyzing(false);
       try {
         const payload = JSON.parse(xhr.responseText || '{}');
         if (xhr.status >= 200 && xhr.status < 300) {
           setResult(payload as AnalysisResponse);
+          setPhase('done');
         } else {
+          setPhase('idle');
           setErrorMsg(payload.detail || `Analysis rejected (HTTP ${xhr.status}).`);
         }
       } catch {
+        setPhase('idle');
         setErrorMsg(`Unexpected server response (HTTP ${xhr.status}).`);
       }
     };
 
     xhr.onerror = () => {
-      setIsAnalyzing(false);
+      setPhase('idle');
       setErrorMsg('Could not reach the VERITAS backend API.');
     };
 
@@ -123,81 +141,126 @@ export function AnalysisWorkspace() {
           </div>
         </div>
 
-        {/* Big Frosted-Glass Dropzone */}
-        <div
-          className={`glass-dropzone ${dragging ? 'dragging' : ''} ${isAnalyzing ? 'scanning' : ''}`}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDragging(false);
-            handleFileSelected(e.dataTransfer.files?.[0] ?? null);
-          }}
-          onClick={() => inputRef.current?.click()}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') inputRef.current?.click();
-          }}
-        >
-          {isAnalyzing && <span className="dropzone-scan-beam" aria-hidden="true" />}
-          <UploadCloud size={38} color="#8ce6f2" strokeWidth={1.6} style={{ marginBottom: '0.9rem' }} />
-          <div className="dropzone-heading">Drop your video here</div>
-          <div className="dropzone-sub mono">
-            or click to browse · automatically normalized before analysis
-          </div>
-          <input
-            ref={inputRef}
-            type="file"
-            accept=".mp4,.mov,.avi,.mkv,.webm,video/*"
-            style={{ display: 'none' }}
-            onChange={(e) => handleFileSelected(e.target.files?.[0] ?? null)}
-          />
-        </div>
-
-        {/* Selected Video Glass Card + Single Action Button */}
-        {selectedFile && (
-          <div className="glass-selected-card">
-            <div className="selected-file-meta">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
-                <FileVideo size={18} color="#8ce6f2" style={{ flexShrink: 0 }} />
-                <span className="selected-filename">{selectedFile.name}</span>
+        {/* Phase 1: Idle Dropzone */}
+        {phase === 'idle' && (
+          <>
+            <div
+              className={`glass-dropzone ${dragging ? 'dragging' : ''}`}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                handleFileSelected(e.dataTransfer.files?.[0] ?? null);
+              }}
+              onClick={() => inputRef.current?.click()}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') inputRef.current?.click();
+              }}
+            >
+              <UploadCloud size={38} color="#8ce6f2" strokeWidth={1.6} style={{ marginBottom: '0.9rem' }} />
+              <div className="dropzone-heading">Drop your video here</div>
+              <div className="dropzone-sub mono">
+                or click to browse · automatically normalized before analysis
               </div>
-              <span className="mono" style={{ fontSize: '0.76rem', color: '#a5a29c' }}>
-                {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
-              </span>
             </div>
 
-            {previewUrl && (
-              <video
-                src={previewUrl}
-                controls
-                style={{ width: '100%', maxHeight: '300px', borderRadius: '10px', background: '#000', marginBottom: '1rem' }}
-              />
-            )}
+            {selectedFile && (
+              <div className="glass-selected-card">
+                <div className="selected-file-meta">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
+                    <FileVideo size={18} color="#8ce6f2" style={{ flexShrink: 0 }} />
+                    <span className="selected-filename">{selectedFile.name}</span>
+                  </div>
+                  <span className="mono" style={{ fontSize: '0.76rem', color: '#a5a29c' }}>
+                    {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
+                  </span>
+                </div>
 
-            <button
-              type="button"
-              className="glass-cta"
-              disabled={isAnalyzing}
-              onClick={runAnalysis}
-            >
-              {isAnalyzing ? (
-                <>
-                  <Loader2 size={16} className="lab-spin" />
-                  {uploadPct < 100
-                    ? `Uploading (${uploadPct}%)...`
-                    : 'Normalizing & Analyzing Video...'}
-                </>
-              ) : (
-                'Analyze Video'
-              )}
-            </button>
+                {previewUrl && (
+                  <video
+                    src={previewUrl}
+                    controls
+                    style={{ width: '100%', maxHeight: '300px', borderRadius: '10px', background: '#000', marginBottom: '1rem' }}
+                  />
+                )}
+
+                <div className="glass-actions-row">
+                  <button type="button" className="glass-cta" onClick={runAnalysis}>
+                    Analyze Video
+                  </button>
+                  <button type="button" className="glass-cta-secondary" onClick={handleClear}>
+                    <RotateCcw size={15} /> Clear
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* Phase 2: Analyzing State (replaces dropzone with animated scanning card) */}
+        {phase === 'analyzing' && (
+          <div className="glass-dropzone scanning" aria-live="polite">
+            <span className="dropzone-scan-beam" aria-hidden="true" />
+            <Loader2 size={40} color="#8ce6f2" className="lab-spin" style={{ marginBottom: '1rem' }} />
+            <div className="dropzone-heading">Analyzing video...</div>
+            <div className="dropzone-sub mono">
+              {uploadPct < 100
+                ? `Transferring upload (${uploadPct}%)`
+                : 'Normalizing container · sampling 5 frames · running MobileNetV2 & fuzzy risk'}
+            </div>
           </div>
         )}
+
+        {/* Phase 3: Big "Analysis Done" Screen before revealing results */}
+        {phase === 'done' && result && (
+          <div className="glass-done-card" role="status">
+            <CheckCircle2 size={42} color="#6ee7b7" strokeWidth={1.6} style={{ marginBottom: '0.85rem' }} />
+            <div className="dropzone-heading">Analysis Done</div>
+            <p className="done-note">
+              Click below to view the results. Heads up: the current model&apos;s prediction
+              quality is pretty rough right now (experimental baseline, test ROC-AUC 0.5835)
+              — we&apos;re working to improve it ASAP.
+            </p>
+            <div className="glass-actions-row" style={{ maxWidth: '420px', margin: '0 auto' }}>
+              <button
+                type="button"
+                className="glass-cta"
+                onClick={() => setPhase('results')}
+              >
+                <Eye size={16} /> Click to See Analysis
+              </button>
+              <button type="button" className="glass-cta-secondary" onClick={handleClear}>
+                <RotateCcw size={15} /> Clear
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Phase 4: Results View + Clear button to return to Dropzone */}
+        {phase === 'results' && result && (
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.5rem' }}>
+              <button type="button" className="glass-cta-secondary" onClick={handleClear}>
+                <RotateCcw size={15} /> Clear &amp; Upload Another Video
+              </button>
+            </div>
+            <ResultsPanel result={result} />
+          </div>
+        )}
+
+        <input
+          ref={inputRef}
+          type="file"
+          accept=".mp4,.mov,.avi,.mkv,.webm,video/*"
+          style={{ display: 'none' }}
+          onChange={(e) => handleFileSelected(e.target.files?.[0] ?? null)}
+        />
 
         {errorMsg && (
           <div className="lab-alert-error" style={{ marginTop: '1.25rem' }} role="alert">
@@ -207,8 +270,6 @@ export function AnalysisWorkspace() {
             <span style={{ fontSize: '0.88rem' }}>{errorMsg}</span>
           </div>
         )}
-
-        {result && <ResultsPanel result={result} />}
       </div>
     </section>
   );
