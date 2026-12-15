@@ -18,6 +18,7 @@ scipy>=1.13.0,<2.0.0
 # Computer vision & image handling
 opencv-python>=4.9.0,<5.0.0
 Pillow>=10.3.0,<12.0.0
+imageio-ffmpeg>=0.5.1,<1.0.0
 
 # Deep learning (MobileNetV2 transfer learning; CPU build on native Windows)
 tensorflow>=2.18.0,<2.20.0

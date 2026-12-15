@@ -130,31 +130,29 @@ This workflow:
 
 > **Safety:** Re-running refuses to silently overwrite existing manifests unless `--force` is passed.
 
-### Upload Restrictions & Validation Workflow (Streamlit)
+### Upload Restrictions & Automatic Video Normalization (Phase 5)
 
-All upload and resource-protection limits are defined centrally in `src/config.py` and enforced at both the Streamlit server layer (`.streamlit/config.toml`) and application layer (`src/inference/upload_validator.py`):
+All upload, normalization, and resource-protection limits are defined centrally in `src/config.py` and enforced across `.streamlit/config.toml`, `src/inference/upload_validator.py`, and `src/preprocessing/video_normalizer.py`:
 
-| Limit | Configured Value |
+| Setting | Configured Value |
 |---|---|
-| Max file size | **200 MB** (`maxUploadSize = 200` + precheck + chunked stream abort) |
-| Max duration | **300 seconds (5 minutes)** |
-| Max resolution | **1920 × 1080** (1080p envelope; supports landscape & portrait) |
-| Supported format | **MP4 only** (validated via OpenCV, not filename/MIME alone) |
-| Sampled frames | **5 evenly spaced `224×224` RGB frames** (lazy generator, bounded) |
+| Supported upload formats | **MP4, MOV, AVI, MKV, WEBM** (validated via FFmpeg stream probe, not extension alone) |
+| Max upload size | **200 MB** (`maxUploadSize = 200` + precheck + chunked stream abort) |
+| Max video duration | **300 seconds (5 minutes)** |
+| Max input decoded resolution | **4096 × 4096** (decompression bomb guard; supports 4K inputs) |
+| Normalized output bounds | H.264 (`libx264`) + `yuv420p` MP4, max long edge **1280 px**, max bitrate `4M`, timeout `120 s` |
+| Sampled frames for AI | **5 evenly spaced `224×224` RGB frames** (bounded generator) |
 
-Validation workflow:
-1. Extension and file size are checked **before** writing any bytes to disk.
-2. Accepted uploads are streamed in 1 MiB chunks to a temporary `.mp4` file that is always deleted on exit (success, rejection, or error).
-3. OpenCV opens and decodes the first frame and validates FPS, width, height, frame count, duration, and resolution.
-4. Rejected files display a clear, path-free error message and are blocked from reaching frame extraction or inference.
+**How Automatic Normalization Works:**
+1. **No manual FFmpeg install required:** `imageio-ffmpeg` (included in `requirements.txt`) bundles a self-contained FFmpeg executable invoked strictly via argument arrays (`shell=False`).
+2. **Orientation & aspect ratio:** Rotation metadata is corrected automatically, and landscape, portrait, and square aspect ratios are preserved without stretching faces.
+3. **No upscaling:** Low-resolution footage (e.g., `640×480` or `720p`) keeps its original resolution; >1280px inputs (e.g., 4K) are safely downscaled.
+4. **Full pipeline:** `Upload → Precheck → FFmpeg Probe & Normalize → OpenCV Validate → 5-Frame 224×224 RGB Extract → MobileNetV2 Inference → Video Aggregation → Mamdani Fuzzy Risk`. Both original and normalized temporary files are deleted automatically after processing or failure.
 
-Run the upload-validation interface locally:
-
-```powershell
-streamlit run app/streamlit_app.py
-```
-
-*(Deepfake prediction is intentionally not active yet; accepted videos display a "Model training in progress" notice.)*
+**Troubleshooting:**
+- *"No decodable video stream was found"*: The uploaded file is corrupted, empty, or uses an unsupported/malformed codec. Re-export as standard H.264 MP4 and retry.
+- *"Video normalization timed out"*: The video is too complex/long for CPU transcoding within `120 s`; trim the clip or upload a shorter segment.
+- *"Trained model checkpoint not found"*: Run `python -m src.training.train` locally to generate `models/mobilenetv2_best.keras`.
 
 ### Phase 3A — MobileNetV2 Transfer Learning (Frozen Base, CPU)
 

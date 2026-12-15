@@ -71,7 +71,7 @@ def test_oversized_stream_aborts_and_cleans_temp_file() -> None:
         assert err.reason_code == "file_too_large"
 
 
-@pytest.mark.parametrize("bad_name", ["video.avi", "video.mov", "notes.txt", "noext"])
+@pytest.mark.parametrize("bad_name", ["video.txt", "image.jpg", "archive.zip", "noext"])
 def test_unsupported_extension_rejected(bad_name: str) -> None:
     result = validate_upload_precheck(bad_name, 1024)
     assert result is not None

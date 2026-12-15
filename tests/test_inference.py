@@ -105,14 +105,14 @@ def test_streamlit_process_uploaded_video_success(tmp_path: Path) -> None:
 
 
 def test_streamlit_process_uploaded_video_rejects_invalid_extension() -> None:
-    upload = io.BytesIO(b"not-mp4")
-    upload.name = "clip.avi"
-    upload.size = 7
+    upload = io.BytesIO(b"not-a-video")
+    upload.name = "notes.txt"
+    upload.size = 11
 
     mock_model = MagicMock()
     val_res, analysis, err = process_uploaded_video(upload, model=mock_model)
     assert analysis is None
-    assert err is not None and "MP4" in err
+    assert err is not None and "Unsupported file format" in err
     assert val_res is not None and not val_res.is_valid
     mock_model.predict.assert_not_called()
 

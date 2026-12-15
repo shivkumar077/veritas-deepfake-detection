@@ -3,6 +3,7 @@ VERITAS — Video Forensics & Deepfake Risk Assessment Application (Streamlit).
 
 Connects:
   - Upload validation & resource protection (`src.inference.upload_validator`)
+  - Automatic FFmpeg video normalization (`src.preprocessing.video_normalizer`)
   - MobileNetV2 frame-level inference & video aggregation (`src.inference.predictor`)
   - Mamdani fuzzy-rule-based risk scoring (`src.fuzzy.risk_engine`)
 
@@ -13,7 +14,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import pandas as pd
 import streamlit as st
@@ -33,32 +34,51 @@ from src.inference.upload_validator import (
     temporary_uploaded_video,
     validate_video_path,
 )
+from src.preprocessing.video_normalizer import (
+    FFmpegUnavailableError,
+    NormalizationResult,
+    VideoNormalizationError,
+    normalize_video,
+)
 
 # ---------------------------------------------------------------------------
 # Pure helper functions (easily testable without running a Streamlit server)
 # ---------------------------------------------------------------------------
 
 
-def process_uploaded_video(
+def process_uploaded_video_with_normalization(
     uploaded_file: Any,
     model: Any | None = None,
     model_path: Path = DEFAULT_MODEL_PATH,
     limits: UploadLimits | None = None,
-) -> tuple[ValidationResult | None, VideoAnalysisResult | None, str | None]:
+    stage_callback: Callable[[int, str], None] | None = None,
+) -> tuple[
+    NormalizationResult | None,
+    ValidationResult | None,
+    VideoAnalysisResult | None,
+    str | None,
+]:
     """
-    Validate an uploaded file in a safe temporary file, then run video inference.
+    Full smart-upload pipeline:
+      1. Upload received & streamed to unique temp dir.
+      2. Video probed, validated, and normalized to H.264/yuv420p MP4.
+      3. Normalized MP4 validated with OpenCV.
+      4. Bounded 224x224 RGB frames extracted, MobileNetV2 inference & fuzzy risk run.
 
     Guarantees:
-      - Rejected uploads never reach inference.
-      - Missing model returns a safe error message (never fake predictions).
-      - Temporary files are always deleted, even if inference raises.
-
-    Returns:
-        `(validation_result, analysis_result, error_message)`
+      - Rejected or failed uploads never reach inference.
+      - Both original and normalized temp files are always deleted on exit.
+      - Never exposes internal filesystem paths in error messages.
     """
     active_limits = limits or get_upload_limits()
     reported_size = getattr(uploaded_file, "size", None)
     filename = getattr(uploaded_file, "name", "upload.mp4")
+
+    def _notify(stage: int, label: str) -> None:
+        if stage_callback is not None:
+            stage_callback(stage, label)
+
+    _notify(1, "Upload received.")
 
     with temporary_uploaded_video(
         uploaded_file,
@@ -67,22 +87,38 @@ def process_uploaded_video(
         limits=active_limits,
     ) as (tmp_path, precheck_error):
         if precheck_error is not None:
-            return precheck_error, None, precheck_error.message
+            return None, precheck_error, None, precheck_error.message
         if tmp_path is None:
-            return None, None, "The uploaded video could not be staged for validation."
+            return None, None, None, "The uploaded video could not be staged for validation."
+
+        _notify(2, "Video validated.")
+
+        try:
+            norm_result = normalize_video(
+                input_path=tmp_path,
+                output_dir=tmp_path.parent,
+                limits=active_limits,
+            )
+        except (VideoNormalizationError, FFmpegUnavailableError) as exc:
+            msg = getattr(exc, "message", str(exc))
+            return None, None, None, msg
+        except Exception as exc:  # noqa: BLE001
+            return None, None, None, f"Video normalization failed ({type(exc).__name__})."
+
+        _notify(3, "Video normalized.")
 
         val_result = validate_video_path(
-            tmp_path,
-            original_filename=filename,
+            norm_result.normalized_path,
+            original_filename="normalized.mp4",
             limits=active_limits,
             sample_frames=active_limits.default_sample_frames,
         )
         if not val_result.is_valid:
-            return val_result, None, val_result.message
+            return norm_result, val_result, None, val_result.message
 
         try:
             analysis = analyze_video_file(
-                tmp_path,
+                norm_result.normalized_path,
                 original_filename=filename,
                 model=model,
                 model_path=model_path,
@@ -90,9 +126,13 @@ def process_uploaded_video(
                 sample_frames=active_limits.default_sample_frames,
                 validation=val_result,
             )
-            return val_result, analysis, None
+            _notify(4, "Frames extracted.")
+            _notify(5, "AI analysis completed.")
+            _notify(6, "Fuzzy assessment completed.")
+            return norm_result, val_result, analysis, None
         except FileNotFoundError:
             return (
+                norm_result,
                 val_result,
                 None,
                 "Trained model checkpoint is unavailable locally. "
@@ -100,10 +140,27 @@ def process_uploaded_video(
             )
         except Exception as exc:  # noqa: BLE001
             return (
+                norm_result,
                 val_result,
                 None,
                 f"Video analysis could not be completed ({type(exc).__name__}).",
             )
+
+
+def process_uploaded_video(
+    uploaded_file: Any,
+    model: Any | None = None,
+    model_path: Path = DEFAULT_MODEL_PATH,
+    limits: UploadLimits | None = None,
+) -> tuple[ValidationResult | None, VideoAnalysisResult | None, str | None]:
+    """Backward-compatible wrapper returning `(validation, analysis, error)`."""
+    _norm, val_res, analysis, err = process_uploaded_video_with_normalization(
+        uploaded_file=uploaded_file,
+        model=model,
+        model_path=model_path,
+        limits=limits,
+    )
+    return val_res, analysis, err
 
 
 # ---------------------------------------------------------------------------
@@ -160,6 +217,8 @@ def _get_cached_model(model_path_str: str) -> Any:
 
 def _render_app() -> None:
     limits = get_upload_limits()
+    accepted_types = [ext.lstrip(".") for ext in limits.allowed_extensions]
+    formats_display = ", ".join(t.upper() for t in accepted_types)
 
     st.set_page_config(
         page_title="VERITAS — Video Forensics Prototype",
@@ -177,12 +236,11 @@ def _render_app() -> None:
         unsafe_allow_html=True,
     )
 
-    # Check model availability upfront without fabricating any fallback.
     model_available = DEFAULT_MODEL_PATH.is_file()
     if not model_available:
         st.error(
             "Trained model checkpoint (`models/mobilenetv2_best.keras`) was not found locally. "
-            "Upload validation still works, but inference is unavailable until the model is trained."
+            "Upload validation and normalization still work, but AI inference is unavailable until the model is trained."
         )
 
     # 1. UPLOAD SECTION
@@ -190,47 +248,96 @@ def _render_app() -> None:
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Max Size", f"{limits.max_file_size_mb} MB")
     c2.metric("Max Duration", f"{int(limits.max_duration_seconds // 60)} min")
-    c3.metric("Max Resolution", "1080p")
-    c4.metric("Format", "MP4")
+    c3.metric("Max Input", "4K (Normalized)")
+    c4.metric("Formats", formats_display)
 
     st.caption(
-        f"VERITAS validates the MP4 container with OpenCV before processing and analyses "
-        f"**{limits.default_sample_frames} evenly spaced sampled frames** "
+        f"Accepted formats: **{formats_display}**. Incompatible containers, aspect ratios, "
+        "and rotation metadata are automatically normalized to an H.264 MP4 before VERITAS "
+        f"analyses **{limits.default_sample_frames} evenly spaced sampled frames** "
         f"({limits.model_image_size[0]}×{limits.model_image_size[1]} RGB), not every frame."
     )
 
     uploaded_file = st.file_uploader(
-        "Select an MP4 video clip",
-        type=[ext.lstrip(".") for ext in limits.allowed_extensions],
+        "Select a video clip",
+        type=accepted_types,
         help=(
-            f"MP4 only · up to {limits.max_file_size_mb} MB · "
-            f"{int(limits.max_duration_seconds // 60)} minutes · 1080p."
+            f"Accepted: {formats_display} · up to {limits.max_file_size_mb} MB · "
+            f"{int(limits.max_duration_seconds // 60)} minutes."
         ),
     )
 
     if uploaded_file is not None:
-        st.subheader("2. Analysis Status")
+        with st.expander("Uploaded Video Preview", expanded=False):
+            try:
+                st.video(uploaded_file)
+            except Exception:  # noqa: BLE001
+                st.caption("Preview unavailable for this container in browser; normalization will still run.")
+
+        # 2. ANALYSIS STATUS
+        st.subheader("2. Processing Pipeline")
+        stage_box = st.status("Running VERITAS video pipeline...", expanded=True)
+        stage_labels = {
+            1: "1. Upload received",
+            2: "2. Video validated",
+            3: "3. Video normalized",
+            4: "4. Frames extracted",
+            5: "5. AI analysis completed",
+            6: "6. Fuzzy assessment completed",
+        }
+
+        def _on_stage(stage_num: int, _msg: str) -> None:
+            stage_box.write(f"✓ {stage_labels.get(stage_num, _msg)}")
+
         loaded_model = None
         if model_available:
-            with st.spinner("Loading MobileNetV2 checkpoint..."):
-                loaded_model = _get_cached_model(str(DEFAULT_MODEL_PATH))
+            loaded_model = _get_cached_model(str(DEFAULT_MODEL_PATH))
 
-        with st.spinner("Validating video limits, sampling frames, and computing fuzzy risk..."):
-            val_result, analysis, err_msg = process_uploaded_video(
-                uploaded_file,
-                model=loaded_model,
-                model_path=DEFAULT_MODEL_PATH,
-                limits=limits,
-            )
+        norm_result, val_result, analysis, err_msg = process_uploaded_video_with_normalization(
+            uploaded_file,
+            model=loaded_model,
+            model_path=DEFAULT_MODEL_PATH,
+            limits=limits,
+            stage_callback=_on_stage,
+        )
 
         if err_msg is not None or analysis is None:
+            stage_box.update(label="Processing stopped", state="error", expanded=True)
             st.error(f"**Analysis stopped:** {err_msg or 'Unknown validation error.'}")
         else:
-            st.success("Validation and frame-level inference completed.")
-            meta = analysis.validation.metadata
+            stage_box.update(label="All 6 pipeline stages completed", state="complete", expanded=False)
+
+            if norm_result is not None:
+                st.markdown("#### Normalization & Input Summary")
+                n1, n2, n3, n4 = st.columns(4)
+                n1.metric("Original File", Path(uploaded_file.name).suffix.upper().lstrip(".") or "VIDEO")
+                n2.metric(
+                    "Original Resolution",
+                    f"{norm_result.effective_width}×{norm_result.effective_height}",
+                    delta=norm_result.original_orientation.capitalize(),
+                    delta_color="off",
+                )
+                n3.metric(
+                    "Normalized MP4",
+                    f"{norm_result.normalized_width}×{norm_result.normalized_height}",
+                    delta="H.264 / yuv420p",
+                    delta_color="off",
+                )
+                n4.metric(
+                    "Original Size / Dur",
+                    f"{norm_result.original_size_bytes / (1024 * 1024):.1f} MB",
+                    delta=f"{norm_result.duration_seconds:.1f} s",
+                    delta_color="off",
+                )
+                st.caption(
+                    f"Source filename: `{uploaded_file.name}` · "
+                    f"Input codec: `{norm_result.codec_in}` · "
+                    f"Rotation metadata: `{norm_result.rotation_degrees}°`"
+                )
 
             # 3. RESULTS SECTION
             st.subheader("3. Assessment Results")
+            meta = analysis.validation.metadata
 
             r1, r2, r3 = st.columns(3)
             r1.metric(
@@ -268,7 +375,6 @@ def _render_app() -> None:
                 unsafe_allow_html=True,
             )
 
-            # Frame-level breakdown & summary statistics
             st.markdown("#### Video & Frame Statistics")
             s1, s2, s3, s4, s5 = st.columns(5)
             s1.metric("Frames Analysed", str(analysis.sampled_frames_count))

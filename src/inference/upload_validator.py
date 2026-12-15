@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import math
 import os
+import shutil
 import tempfile
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -116,11 +117,13 @@ def temporary_uploaded_video(
     limits: UploadLimits = DEFAULT_UPLOAD_LIMITS,
 ) -> Iterator[tuple[Path | None, ValidationResult | None]]:
     """
-    Safely stream an uploaded file into a temporary `.mp4` file and guarantee cleanup.
+    Safely stream an uploaded file into a unique temporary directory and guarantee cleanup.
 
     - Runs precheck (extension & reported size) before writing anything to disk.
+    - Preserves the validated file suffix so FFmpeg/OpenCV can inspect the container.
     - Streams in bounded chunks and aborts immediately if actual bytes exceed the limit.
-    - Always deletes the temporary file when the context exits.
+    - Always deletes the entire temporary directory (both original and any normalized
+      video written inside it) when the context exits.
 
     Yields:
         `(temp_path, rejection)` — if `rejection` is not None, `temp_path` is None.
@@ -130,10 +133,12 @@ def temporary_uploaded_video(
         yield None, precheck_error
         return
 
+    tmp_dir: Path | None = None
     tmp_path: Path | None = None
     try:
-        fd, raw_path = tempfile.mkstemp(prefix="veritas_upload_", suffix=".mp4")
-        tmp_path = Path(raw_path)
+        tmp_dir = Path(tempfile.mkdtemp(prefix="veritas_upload_"))
+        suffix = Path(filename).suffix.lower() or ".mp4"
+        tmp_path = tmp_dir / f"original{suffix}"
         bytes_written = 0
 
         if hasattr(file_obj, "seek"):
@@ -142,7 +147,7 @@ def temporary_uploaded_video(
             except Exception:  # noqa: BLE001
                 pass
 
-        with os.fdopen(fd, "wb") as tmp_file:
+        with tmp_path.open("wb") as tmp_file:
             while True:
                 chunk = file_obj.read(limits.stream_chunk_bytes)
                 if not chunk:
@@ -154,21 +159,23 @@ def temporary_uploaded_video(
                 tmp_file.write(chunk)
 
         if bytes_written == 0:
-            _safe_unlink(tmp_path)
+            _safe_cleanup_dir(tmp_dir)
+            tmp_dir = None
             tmp_path = None
             yield (
                 None,
                 ValidationResult(
                     is_valid=False,
                     reason_code="empty_file",
-                    message="The uploaded file is empty (0 bytes). Please upload a valid MP4 video.",
+                    message="The uploaded file is empty (0 bytes). Please upload a valid video.",
                 ),
             )
             return
 
         yield tmp_path, None
     except _UploadTooLargeError as exc:
-        _safe_unlink(tmp_path)
+        _safe_cleanup_dir(tmp_dir)
+        tmp_dir = None
         tmp_path = None
         actual_mb = exc.bytes_seen / (1024 * 1024)
         yield (
@@ -184,7 +191,7 @@ def temporary_uploaded_video(
             ),
         )
     finally:
-        _safe_unlink(tmp_path)
+        _safe_cleanup_dir(tmp_dir)
 
 
 class _UploadTooLargeError(Exception):
@@ -193,11 +200,11 @@ class _UploadTooLargeError(Exception):
         self.bytes_seen = bytes_seen
 
 
-def _safe_unlink(path: Path | None) -> None:
+def _safe_cleanup_dir(path: Path | None) -> None:
     if path is None:
         return
     try:
-        path.unlink(missing_ok=True)
+        shutil.rmtree(path, ignore_errors=True)
     except OSError:
         pass
 

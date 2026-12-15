@@ -34,6 +34,10 @@ from src.inference.upload_validator import (
     sample_frames_bounded,
     validate_video_path,
 )
+from src.preprocessing.video_normalizer import (
+    NormalizationResult,
+    normalize_video,
+)
 
 
 @dataclass(frozen=True)
@@ -173,3 +177,63 @@ def analyze_video_file(
         fuzzy_result=fuzzy_result,
         summary_explanation=summary,
     )
+
+
+def analyze_uploaded_video(
+    input_path: Path,
+    original_filename: str | None = None,
+    work_dir: Path | None = None,
+    model: Any | None = None,
+    model_path: Path = DEFAULT_MODEL_PATH,
+    limits: UploadLimits = DEFAULT_UPLOAD_LIMITS,
+    sample_frames: int | None = None,
+    threshold: float = DEFAULT_CLASSIFICATION_THRESHOLD,
+) -> tuple[NormalizationResult, ValidationResult, VideoAnalysisResult]:
+    """
+    Full smart-upload pipeline for any supported video format (MP4/MOV/AVI/MKV/WEBM):
+      1. Validate & normalize input into a temporary H.264/yuv420p MP4.
+      2. Validate the normalized MP4 with OpenCV.
+      3. Run bounded 224x224 RGB frame extraction, MobileNetV2 inference,
+         video-level aggregation, and fuzzy risk assessment.
+
+    If `work_dir` is None, creates and cleans up its own temporary directory for
+    the normalized MP4.
+    """
+    import shutil
+    import tempfile
+
+    input_path = Path(input_path)
+    owns_dir = work_dir is None
+    target_dir = Path(work_dir) if work_dir is not None else Path(tempfile.mkdtemp(prefix="veritas_norm_"))
+
+    try:
+        norm_result = normalize_video(
+            input_path=input_path,
+            output_dir=target_dir,
+            limits=limits,
+        )
+        val_result = validate_video_path(
+            norm_result.normalized_path,
+            original_filename="normalized.mp4",
+            limits=limits,
+            sample_frames=sample_frames,
+        )
+        if not val_result.is_valid:
+            raise ValueError(
+                f"Normalized video failed OpenCV validation ({val_result.reason_code}): "
+                f"{val_result.message}"
+            )
+        analysis = analyze_video_file(
+            norm_result.normalized_path,
+            original_filename=original_filename or input_path.name,
+            model=model,
+            model_path=model_path,
+            limits=limits,
+            sample_frames=sample_frames,
+            threshold=threshold,
+            validation=val_result,
+        )
+        return norm_result, val_result, analysis
+    finally:
+        if owns_dir:
+            shutil.rmtree(target_dir, ignore_errors=True)
