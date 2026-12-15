@@ -1,9 +1,28 @@
+import neonCityUrl from './assets/neon-city-hero.webp';
 import { GlitchText } from './components/GlitchText';
 
 export function App() {
   return (
     <main className="cinema-screen">
-      <div className="cinema-light" aria-hidden="true" />
+      {/* Locally bundled futuristic neon megacity backdrop */}
+      <div
+        className="cinema-city-bg"
+        style={{ backgroundImage: `url(${neonCityUrl})` }}
+        aria-hidden="true"
+      />
+
+      {/* Restrained environmental life: slow haze, distant neon flicker, canyon traffic */}
+      <div className="cinema-haze" aria-hidden="true" />
+      <div className="cinema-neon-accent cinema-neon-red" aria-hidden="true" />
+      <div className="cinema-neon-accent cinema-neon-cyan" aria-hidden="true" />
+      <div className="cinema-traffic" aria-hidden="true">
+        <span className="traffic-streak traffic-a" />
+        <span className="traffic-streak traffic-b" />
+        <span className="traffic-streak traffic-c" />
+      </div>
+
+      {/* Localized center darkening + optical vignette for wordmark readability */}
+      <div className="cinema-readability" aria-hidden="true" />
       <div className="cinema-vignette" aria-hidden="true" />
 
       <svg className="cinema-grain" aria-hidden="true">
