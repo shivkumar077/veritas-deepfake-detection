@@ -43,6 +43,14 @@ body,
   animation: cityCameraDrift 34s ease-in-out infinite alternate;
 }
 
+/* Living Metropolis Background Layer */
+.city-atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
 /* Gentle atmospheric haze drifting across mid-skyline */
 .cinema-haze {
   position: absolute;
@@ -57,67 +65,136 @@ body,
   animation: hazeDrift 28s ease-in-out infinite alternate;
 }
 
-/* Restrained localized neon architectural reflections on flanking towers */
-.cinema-neon-accent {
+/* Independent neon flickers & subtle brightness surges */
+.neon-node {
   position: absolute;
-  pointer-events: none;
   border-radius: 50%;
-  filter: blur(28px);
+  filter: blur(22px);
+  mix-blend-mode: screen;
+  will-change: opacity, transform;
 }
 
-.cinema-neon-red {
-  width: 14vw;
-  height: 22vh;
-  right: 11%;
-  top: 44%;
-  background: rgba(230, 36, 41, 0.22);
-  animation: neonFlickerA 7.5s steps(1, end) infinite;
+.neon-node-red {
+  background: radial-gradient(circle, rgba(235, 38, 42, 0.42) 0%, rgba(235, 38, 42, 0.08) 55%, transparent 75%);
+  animation: neonSurgeRed linear infinite;
 }
 
-.cinema-neon-cyan {
-  width: 12vw;
-  height: 24vh;
-  left: 24%;
-  top: 46%;
-  background: rgba(117, 229, 242, 0.16);
-  animation: neonFlickerB 9.2s steps(1, end) infinite;
+.neon-node-cyan {
+  background: radial-gradient(circle, rgba(80, 210, 245, 0.34) 0%, rgba(45, 145, 255, 0.08) 55%, transparent 75%);
+  animation: neonSurgeCyan linear infinite;
 }
 
-/* Tiny distant traffic light streaks along the lower highway canyon */
-.cinema-traffic {
+.neon-node-white {
+  background: radial-gradient(circle, rgba(248, 246, 240, 0.22) 0%, transparent 70%);
+  animation: neonSurgeWhite ease-in-out infinite;
+}
+
+/* Vertical moving light trails along skyscraper facades */
+.vtrail-lane {
   position: absolute;
-  left: 41%;
-  right: 41%;
-  bottom: 0;
-  height: 36%;
-  pointer-events: none;
+  width: 2px;
   overflow: hidden;
 }
 
-.traffic-streak {
+.vtrail-beam {
   position: absolute;
-  width: 2px;
-  height: 16px;
+  left: 0;
+  width: 1.5px;
   border-radius: 999px;
   opacity: 0;
+  will-change: transform, opacity;
 }
 
-.traffic-a {
+.vtrail-red {
+  background: linear-gradient(to bottom, transparent, rgba(238, 42, 48, 0.95), transparent);
+  box-shadow: 0 0 6px rgba(238, 42, 48, 0.55);
+}
+
+.vtrail-blue {
+  background: linear-gradient(to bottom, transparent, rgba(72, 196, 255, 0.95), transparent);
+  box-shadow: 0 0 6px rgba(72, 196, 255, 0.55);
+}
+
+.vtrail-white {
+  background: linear-gradient(to bottom, transparent, rgba(248, 246, 242, 0.9), transparent);
+  box-shadow: 0 0 5px rgba(248, 246, 242, 0.4);
+}
+
+.vtrail-up {
+  animation: vtrailMoveUp linear infinite;
+}
+
+.vtrail-down {
+  animation: vtrailMoveDown linear infinite;
+}
+
+/* Individual living building windows */
+.living-window {
+  position: absolute;
+  border-radius: 1px;
+  opacity: 0;
+  will-change: opacity;
+  animation: windowBreathe ease-in-out infinite;
+}
+
+.living-window-warm {
+  background: rgba(255, 232, 190, 0.72);
+  box-shadow: 0 0 4px rgba(255, 224, 170, 0.45);
+}
+
+.living-window-cool {
+  background: rgba(150, 225, 255, 0.68);
+  box-shadow: 0 0 4px rgba(120, 210, 255, 0.4);
+}
+
+.living-window-red {
+  background: rgba(235, 55, 55, 0.75);
+  box-shadow: 0 0 4px rgba(235, 55, 55, 0.45);
+}
+
+/* Distant slow highway traffic along the lower canyon */
+.cinema-traffic {
+  position: absolute;
+  left: 42%;
+  right: 42%;
+  bottom: 0;
+  height: 35%;
+  overflow: hidden;
+}
+
+.traffic-mote {
+  position: absolute;
+  width: 2px;
+  height: 7px;
+  border-radius: 999px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.traffic-red-1 {
   left: 44%;
-  background: linear-gradient(to bottom, transparent, rgba(230, 36, 41, 0.85));
-  animation: trafficDown 6.5s linear infinite;
+  background: rgba(238, 44, 48, 0.9);
+  box-shadow: 0 0 4px rgba(238, 44, 48, 0.65);
+  animation: trafficDown 11.5s linear infinite;
 }
 
-.traffic-b {
-  left: 52%;
-  background: linear-gradient(to top, transparent, rgba(255, 244, 225, 0.78));
-  animation: trafficUp 8s linear 2.2s infinite;
+.traffic-red-2 {
+  left: 48%;
+  background: rgba(238, 44, 48, 0.8);
+  animation: trafficDown 16.2s linear -6.4s infinite;
 }
 
-.traffic-c {
-  left: 58%;
-  background: linear-gradient(to bottom, transparent, rgba(117, 229, 242, 0.7));
-  animation: trafficDown 10s linear 4.5s infinite;
+.traffic-white-1 {
+  left: 53%;
+  background: rgba(255, 245, 226, 0.85);
+  box-shadow: 0 0 4px rgba(255, 245, 226, 0.55);
+  animation: trafficUp 13.4s linear -2.8s infinite;
+}
+
+.traffic-white-2 {
+  left: 56%;
+  background: rgba(255, 245, 226, 0.75);
+  animation: trafficUp 17.8s linear -9.5s infinite;
 }
 
 /* Localized soft darkening behind VERITAS so typography always dominates */
@@ -559,46 +636,66 @@ body,
   }
 }
 
-@keyframes neonFlickerA {
-  0%, 72%, 76%, 100% { opacity: 0.55; }
-  73% { opacity: 0.15; }
-  74% { opacity: 0.85; }
-  75% { opacity: 0.25; }
+@keyframes neonSurgeRed {
+  0%, 36%, 40%, 78%, 83%, 100% { opacity: 0.45; transform: scale(1); }
+  37% { opacity: 0.12; }
+  38% { opacity: 0.88; transform: scale(1.06); }
+  39% { opacity: 0.22; }
+  79% { opacity: 0.82; transform: scale(1.04); }
+  81% { opacity: 0.18; }
 }
 
-@keyframes neonFlickerB {
-  0%, 41%, 45%, 88%, 92%, 100% { opacity: 0.5; }
-  42% { opacity: 0.2; }
-  43% { opacity: 0.82; }
-  89% { opacity: 0.12; }
-  90% { opacity: 0.75; }
+@keyframes neonSurgeCyan {
+  0%, 22%, 27%, 64%, 68%, 100% { opacity: 0.42; transform: scale(1); }
+  23% { opacity: 0.14; }
+  24% { opacity: 0.85; transform: scale(1.05); }
+  25% { opacity: 0.25; }
+  65% { opacity: 0.78; transform: scale(1.03); }
+  66% { opacity: 0.15; }
+}
+
+@keyframes neonSurgeWhite {
+  0%, 100% { opacity: 0.28; }
+  50% { opacity: 0.62; }
+}
+
+@keyframes vtrailMoveUp {
+  0% { transform: translateY(115%); opacity: 0; }
+  14% { opacity: var(--trail-opacity, 0.45); }
+  84% { opacity: var(--trail-opacity, 0.45); }
+  100% { transform: translateY(-130%); opacity: 0; }
+}
+
+@keyframes vtrailMoveDown {
+  0% { transform: translateY(-130%); opacity: 0; }
+  14% { opacity: var(--trail-opacity, 0.45); }
+  84% { opacity: var(--trail-opacity, 0.45); }
+  100% { transform: translateY(115%); opacity: 0; }
+}
+
+@keyframes windowBreathe {
+  0%, 18%, 100% { opacity: 0.08; }
+  35%, 62% { opacity: 0.88; }
+  78% { opacity: 0.22; }
 }
 
 @keyframes trafficDown {
-  0% { transform: translateY(-10px); opacity: 0; }
-  15% { opacity: 0.7; }
-  85% { opacity: 0.6; }
-  100% { transform: translateY(38vh); opacity: 0; }
+  0% { transform: translateY(-8px); opacity: 0; }
+  15% { opacity: 0.68; }
+  85% { opacity: 0.55; }
+  100% { transform: translateY(36vh); opacity: 0; }
 }
 
 @keyframes trafficUp {
-  0% { transform: translateY(38vh); opacity: 0; }
+  0% { transform: translateY(36vh); opacity: 0; }
   15% { opacity: 0.65; }
-  85% { opacity: 0.55; }
-  100% { transform: translateY(-10px); opacity: 0; }
+  85% { opacity: 0.5; }
+  100% { transform: translateY(-8px); opacity: 0; }
 }
 
 @media (max-width: 768px) {
   .cinema-city-bg {
     background-position: 50% 46%;
-  }
-  .cinema-neon-red {
-    right: 2%;
-    width: 24vw;
-  }
-  .cinema-neon-cyan {
-    left: 6%;
-    width: 24vw;
   }
 }
 
@@ -620,8 +717,10 @@ body,
 @media (prefers-reduced-motion: reduce) {
   .cinema-city-bg,
   .cinema-haze,
-  .cinema-neon-accent,
-  .traffic-streak,
+  .neon-node,
+  .vtrail-beam,
+  .living-window,
+  .traffic-mote,
   .cinema-identity,
   .glitch-target,
   .glitch-target::before,
@@ -633,7 +732,9 @@ body,
     opacity: 1;
     transform: translateY(-6vh);
   }
-  .traffic-streak,
+  .vtrail-beam,
+  .living-window,
+  .traffic-mote,
   .glitch-target::before,
   .glitch-target::after,
   .glitch-cut {
