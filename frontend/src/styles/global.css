@@ -349,14 +349,14 @@ body,
   line-height: 0.92;
   letter-spacing: 0.14em;
   padding-left: 0.14em;
-  /* Cyber ice-cyan & steel metallic tone integrated with the neon city */
-  background: linear-gradient(180deg, #eff8fb 0%, #8de4f2 52%, #4c9eb2 100%);
+  /* Moody cyber-cyan / deep steel metallic gradient (no harsh white) */
+  background: linear-gradient(180deg, #6fdceb 0%, #3a92a6 55%, #194554 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(-2px 0 10px rgba(117, 229, 242, 0.24))
-    drop-shadow(2px 0 12px rgba(230, 36, 41, 0.22))
-    drop-shadow(0 12px 30px rgba(0, 0, 0, 0.85));
+  filter: drop-shadow(-2px 0 10px rgba(111, 220, 235, 0.22))
+    drop-shadow(2px 0 12px rgba(230, 36, 41, 0.25))
+    drop-shadow(0 12px 30px rgba(0, 0, 0, 0.88));
 }
 
 .cinema-tagline {
