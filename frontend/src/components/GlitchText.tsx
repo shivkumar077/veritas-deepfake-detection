@@ -16,9 +16,9 @@ const BURST_DURATION_MS: Record<GlitchVariant, number> = {
 };
 
 const INITIAL_DELAY_MS: Record<GlitchVariant, number> = {
-  wordmark: 900,
-  tagline: 1850,
-  scroll: 2650,
+  wordmark: 350,
+  tagline: 750,
+  scroll: 1100,
 };
 
 export function GlitchText({
@@ -59,8 +59,8 @@ export function GlitchText({
         setIsGlitching(false);
         burstTimerRef.current = null;
 
-        // Automatic 3-4 second interval between bursts
-        const delayMs = 3000 + Math.floor(Math.random() * 1000);
+        // Automatic 1-2 second interval between bursts
+        const delayMs = 1000 + Math.floor(Math.random() * 1000);
         nextBurstTimerRef.current = window.setTimeout(() => {
           nextBurstTimerRef.current = null;
           runCycle();
