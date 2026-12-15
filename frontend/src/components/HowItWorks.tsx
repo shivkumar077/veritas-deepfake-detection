@@ -1,4 +1,7 @@
 import { motion } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
+
+const GITHUB_REPO_URL = 'https://github.com/shivkumar077/veritas-deepfake-detection';
 
 const STEPS = [
   {
@@ -48,6 +51,27 @@ export function HowItWorks() {
               <p className="how-card-body">{step.body}</p>
             </motion.article>
           ))}
+
+          <motion.a
+            href={GITHUB_REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="how-card how-card-centered how-card-link"
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.38, delay: 0.24 }}
+          >
+            <div className="how-card-top">
+              <span className="how-step mono">05 · SOURCE CODE</span>
+              <ArrowUpRight size={16} className="how-link-icon" aria-hidden="true" />
+            </div>
+            <h3 className="how-card-title">Explore the GitHub Repository</h3>
+            <p className="how-card-body">
+              Inspect the full MobileNetV2 pipeline, fuzzy risk engine, and source code on GitHub.
+            </p>
+            <span className="how-repo-url mono">github.com/shivkumar077/veritas-deepfake-detection</span>
+          </motion.a>
         </div>
       </div>
     </section>
