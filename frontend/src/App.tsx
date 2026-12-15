@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useRef } from 'react';
 import neonCityFgUrl from './assets/neon-city-foreground.webp';
 import neonCityUrl from './assets/neon-city-hero.webp';
+import { AboutMe } from './components/AboutMe';
 import { AnalysisWorkspace } from './components/AnalysisWorkspace';
 import { CityAtmosphere } from './components/CityAtmosphere';
 import { FlyingTraffic3D } from './components/FlyingTraffic3D';
@@ -115,6 +116,28 @@ export function App() {
           },
         }
       );
+
+      // 5. Smooth About Me entrance
+      gsap.fromTo(
+        '.about-stage',
+        {
+          opacity: 0,
+          y: 48,
+          scale: 0.97,
+        },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: '#about-me',
+            start: 'top 84%',
+            end: 'top 42%',
+            scrub: 0.5,
+          },
+        }
+      );
     }, rootRef);
 
     return () => ctx.revert();
@@ -200,6 +223,9 @@ export function App() {
 
       {/* Screen 3: How It Works */}
       <HowItWorks />
+
+      {/* Screen 4: About Me */}
+      <AboutMe />
     </div>
   );
 }
