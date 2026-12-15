@@ -141,66 +141,65 @@ export function AnalysisWorkspace() {
           </div>
         </div>
 
-        {/* Phase 1: Idle Dropzone */}
-        {phase === 'idle' && (
-          <>
-            <div
-              className={`glass-dropzone ${dragging ? 'dragging' : ''}`}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDragging(true);
-              }}
-              onDragLeave={() => setDragging(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setDragging(false);
-                handleFileSelected(e.dataTransfer.files?.[0] ?? null);
-              }}
-              onClick={() => inputRef.current?.click()}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') inputRef.current?.click();
-              }}
-            >
-              <UploadCloud size={38} color="#8ce6f2" strokeWidth={1.6} style={{ marginBottom: '0.9rem' }} />
-              <div className="dropzone-heading">Drop your video here</div>
-              <div className="dropzone-sub mono">
-                or click to browse · automatically normalized before analysis
+        {/* Phase 1: Idle Dropzone (hidden once a video is selected) */}
+        {phase === 'idle' && !selectedFile && (
+          <div
+            className={`glass-dropzone ${dragging ? 'dragging' : ''}`}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              handleFileSelected(e.dataTransfer.files?.[0] ?? null);
+            }}
+            onClick={() => inputRef.current?.click()}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') inputRef.current?.click();
+            }}
+          >
+            <UploadCloud size={38} color="#8ce6f2" strokeWidth={1.6} style={{ marginBottom: '0.9rem' }} />
+            <div className="dropzone-heading">Drop your video here</div>
+            <div className="dropzone-sub mono">
+              or click to browse · automatically normalized before analysis
+            </div>
+          </div>
+        )}
+
+        {/* Selected Video Preview Card + Analyze / Clear */}
+        {phase === 'idle' && selectedFile && (
+          <div className="glass-selected-card">
+            <div className="selected-file-meta">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
+                <FileVideo size={18} color="#8ce6f2" style={{ flexShrink: 0 }} />
+                <span className="selected-filename">{selectedFile.name}</span>
               </div>
+              <span className="mono" style={{ fontSize: '0.76rem', color: '#a5a29c' }}>
+                {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
+              </span>
             </div>
 
-            {selectedFile && (
-              <div className="glass-selected-card">
-                <div className="selected-file-meta">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
-                    <FileVideo size={18} color="#8ce6f2" style={{ flexShrink: 0 }} />
-                    <span className="selected-filename">{selectedFile.name}</span>
-                  </div>
-                  <span className="mono" style={{ fontSize: '0.76rem', color: '#a5a29c' }}>
-                    {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
-                  </span>
-                </div>
-
-                {previewUrl && (
-                  <video
-                    src={previewUrl}
-                    controls
-                    style={{ width: '100%', maxHeight: '300px', borderRadius: '10px', background: '#000', marginBottom: '1rem' }}
-                  />
-                )}
-
-                <div className="glass-actions-row">
-                  <button type="button" className="glass-cta" onClick={runAnalysis}>
-                    Analyze Video
-                  </button>
-                  <button type="button" className="glass-cta-secondary" onClick={handleClear}>
-                    <RotateCcw size={15} /> Clear
-                  </button>
-                </div>
-              </div>
+            {previewUrl && (
+              <video
+                src={previewUrl}
+                controls
+                style={{ width: '100%', maxHeight: '300px', borderRadius: '10px', background: '#000', marginBottom: '1rem' }}
+              />
             )}
-          </>
+
+            <div className="glass-actions-row">
+              <button type="button" className="glass-cta" onClick={runAnalysis}>
+                Analyze Video
+              </button>
+              <button type="button" className="glass-cta-secondary" onClick={handleClear}>
+                <RotateCcw size={15} /> Clear
+              </button>
+            </div>
+          </div>
         )}
 
         {/* Phase 2: Analyzing State (replaces dropzone with animated scanning card) */}
