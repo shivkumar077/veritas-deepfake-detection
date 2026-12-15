@@ -8,6 +8,7 @@ import { CityAtmosphere } from './components/CityAtmosphere';
 import { FlyingTraffic3D } from './components/FlyingTraffic3D';
 import { ForegroundSpire } from './components/ForegroundSpire';
 import { GlitchText } from './components/GlitchText';
+import { HowItWorks } from './components/HowItWorks';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -88,6 +89,28 @@ export function App() {
             trigger: '#workspace',
             start: 'top 84%',
             end: 'top 38%',
+            scrub: 0.5,
+          },
+        }
+      );
+
+      // 4. Smooth How It Works entrance
+      gsap.fromTo(
+        '.how-stage',
+        {
+          opacity: 0,
+          y: 48,
+          scale: 0.97,
+        },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: '#how-it-works',
+            start: 'top 84%',
+            end: 'top 42%',
             scrub: 0.5,
           },
         }
@@ -174,6 +197,9 @@ export function App() {
 
       {/* Screen 2: Minimalist Apple-Glass Video Upload Workspace */}
       <AnalysisWorkspace />
+
+      {/* Screen 3: How It Works */}
+      <HowItWorks />
     </div>
   );
 }
