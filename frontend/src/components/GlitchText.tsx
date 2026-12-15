@@ -11,9 +11,9 @@ interface GlitchTextProps {
 }
 
 const BURST_DURATION_MS: Record<GlitchVariant, number> = {
-  wordmark: 460,
-  tagline: 340,
-  scroll: 320,
+  wordmark: 580,
+  tagline: 440,
+  scroll: 400,
 };
 
 export function GlitchText({
@@ -46,7 +46,6 @@ export function GlitchText({
   const triggerBurst = useCallback(() => {
     if (prefersReducedMotion()) return;
 
-    // Reset any pending burst-end timer cleanly so each burst lasts its full window.
     if (burstTimerRef.current !== null) {
       window.clearTimeout(burstTimerRef.current);
     }
@@ -57,7 +56,8 @@ export function GlitchText({
       burstTimerRef.current = null;
 
       if (repeatWhileHovered && isHoveredRef.current) {
-        const delayMs = 1400 + Math.floor(Math.random() * 1200);
+        // 1.0s - 1.9s controlled pause between bursts while hovered
+        const delayMs = 1000 + Math.floor(Math.random() * 900);
         nextBurstTimerRef.current = window.setTimeout(() => {
           nextBurstTimerRef.current = null;
           if (isHoveredRef.current) {
@@ -81,7 +81,6 @@ export function GlitchText({
 
   const handlePointerLeave = () => {
     isHoveredRef.current = false;
-    // Stop scheduling future bursts; allow any active burst to settle naturally.
     if (nextBurstTimerRef.current !== null) {
       window.clearTimeout(nextBurstTimerRef.current);
       nextBurstTimerRef.current = null;
@@ -120,6 +119,7 @@ export function GlitchText({
       onBlur={handleBlur}
     >
       {text}
+      <span className="glitch-cut" aria-hidden="true" />
     </Tag>
   );
 }

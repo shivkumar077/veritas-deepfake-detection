@@ -127,7 +127,7 @@ body,
 }
 
 /* -------------------------------------------------------------------------
-   Interactive Cinematic Glitch Typography
+   Intense RED / WHITE / BLACK Cinematic Glitch Typography
    ------------------------------------------------------------------------- */
 .glitch-target {
   position: relative;
@@ -137,7 +137,7 @@ body,
 }
 
 .glitch-target:focus-visible {
-  outline: 1px solid rgba(234, 230, 223, 0.28);
+  outline: 1px solid rgba(234, 230, 223, 0.32);
   outline-offset: 6px;
 }
 
@@ -152,99 +152,291 @@ body,
   will-change: transform, clip-path, opacity;
 }
 
+/* Red duplicate slice layer */
 .glitch-target::before {
-  color: rgba(117, 229, 242, 0.72);
+  color: #e62429;
+  z-index: 2;
 }
 
+/* White over-exposed slice layer */
 .glitch-target::after {
-  color: rgba(224, 92, 92, 0.68);
+  color: #ffffff;
+  z-index: 3;
 }
 
-/* Wordmark preset (~460ms) */
+/* Sharp black horizontal interruption bands cutting through lettering */
+.glitch-cut {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 4;
+  background: transparent;
+}
+
+/* Wordmark preset (580ms — strongest analog/digital corruption) */
 .glitch-wordmark.is-glitching {
-  animation: wordmarkJitter 460ms steps(1, end) both;
+  animation: wordmarkCorrupt 580ms steps(1, end) both;
 }
 .glitch-wordmark.is-glitching::before {
-  animation: wordmarkSliceCyan 460ms steps(1, end) both;
+  animation: wordmarkRedTear 580ms steps(1, end) both;
 }
 .glitch-wordmark.is-glitching::after {
-  animation: wordmarkSliceRed 460ms steps(1, end) both;
+  animation: wordmarkWhiteTear 580ms steps(1, end) both;
+}
+.glitch-wordmark.is-glitching .glitch-cut {
+  animation: blackCutBands 580ms steps(1, end) both;
 }
 
-/* Tagline preset (~340ms, restrained) */
+/* Tagline preset (440ms — noticeable RED/WHITE/BLACK interruption) */
 .glitch-tagline.is-glitching {
-  animation: subtleJitter 340ms steps(1, end) both;
+  animation: subCorrupt 440ms steps(1, end) both;
 }
 .glitch-tagline.is-glitching::before {
-  animation: subtleSliceCyan 340ms steps(1, end) both;
+  animation: subRedTear 440ms steps(1, end) both;
 }
 .glitch-tagline.is-glitching::after {
-  animation: subtleSliceRed 340ms steps(1, end) both;
+  animation: subWhiteTear 440ms steps(1, end) both;
+}
+.glitch-tagline.is-glitching .glitch-cut {
+  animation: blackCutThin 440ms steps(1, end) both;
 }
 
-/* Scroll cue preset (~320ms, crisp & quiet) */
+/* Scroll cue preset (400ms — crisp RED/WHITE/BLACK interruption) */
 .glitch-scroll.is-glitching {
-  animation: subtleJitter 320ms steps(1, end) both;
+  animation: subCorrupt 400ms steps(1, end) both;
 }
 .glitch-scroll.is-glitching::before {
-  animation: subtleSliceCyan 320ms steps(1, end) both;
+  animation: subRedTear 400ms steps(1, end) both;
 }
 .glitch-scroll.is-glitching::after {
-  animation: subtleSliceRed 320ms steps(1, end) both;
+  animation: subWhiteTear 400ms steps(1, end) both;
+}
+.glitch-scroll.is-glitching .glitch-cut {
+  animation: blackCutThin 400ms steps(1, end) both;
 }
 
-@keyframes wordmarkJitter {
-  0% { transform: translateX(0); opacity: 1; }
-  12% { transform: translateX(-2px); opacity: 0.9; }
-  28% { transform: translateX(3px); opacity: 1; }
-  45% { transform: translateX(-1px); opacity: 0.86; }
-  64% { transform: translateX(2px); opacity: 0.96; }
-  82% { transform: translateX(-1px); opacity: 1; }
-  100% { transform: translateX(0); opacity: 1; }
+/* --- Wordmark Keyframes --- */
+@keyframes wordmarkCorrupt {
+  0% {
+    transform: translate(0, 0);
+    color: var(--film-ivory);
+    text-shadow: 0 12px 48px rgba(0, 0, 0, 0.65);
+  }
+  10% {
+    transform: translate(-8px, 1px) skewX(-3deg);
+    color: #ffffff;
+    text-shadow: 10px 0 0 #e62429, -8px 0 0 rgba(255, 255, 255, 0.85);
+  }
+  22% {
+    transform: translate(10px, -1px) skewX(2deg);
+    color: #e62429;
+    text-shadow: -12px 0 0 #ffffff, 6px 0 0 #070708;
+  }
+  34% {
+    transform: translate(-6px, 0);
+    color: #ffffff;
+    text-shadow: 14px 0 0 #e62429, -10px 0 0 #e62429;
+  }
+  48% {
+    transform: translate(7px, 1px) skewX(-2deg);
+    color: #e62429;
+    text-shadow: -9px 0 0 #ffffff, 9px 0 0 rgba(255, 255, 255, 0.7);
+  }
+  62% {
+    transform: translate(-11px, -1px);
+    color: #ffffff;
+    text-shadow: 11px 0 0 #e62429, -6px 0 0 #070708;
+  }
+  76% {
+    transform: translate(5px, 0) skewX(1deg);
+    color: #ffffff;
+    text-shadow: -7px 0 0 #e62429, 5px 0 0 #ffffff;
+  }
+  88% {
+    transform: translate(-3px, 0);
+    color: var(--film-ivory);
+    text-shadow: 4px 0 0 rgba(230, 36, 41, 0.75);
+  }
+  100% {
+    transform: translate(0, 0) skewX(0deg);
+    color: var(--film-ivory);
+    text-shadow: 0 12px 48px rgba(0, 0, 0, 0.65);
+  }
 }
 
-@keyframes wordmarkSliceCyan {
+@keyframes wordmarkRedTear {
   0% { opacity: 0; transform: translateX(0); clip-path: inset(0 0 100% 0); }
-  12% { opacity: 0.65; transform: translateX(-5px); clip-path: inset(12% 0 64% 0); }
-  28% { opacity: 0.55; transform: translateX(3px); clip-path: inset(56% 0 18% 0); }
-  45% { opacity: 0.7; transform: translateX(-4px); clip-path: inset(30% 0 42% 0); }
-  64% { opacity: 0.45; transform: translateX(2px); clip-path: inset(72% 0 8% 0); }
-  82% { opacity: 0.35; transform: translateX(-2px); clip-path: inset(8% 0 74% 0); }
+  10% { opacity: 0.95; transform: translateX(-16px); clip-path: inset(8% 0 64% 0); }
+  22% { opacity: 1; transform: translateX(18px); clip-path: inset(44% 0 22% 0); }
+  34% { opacity: 0.9; transform: translateX(-12px); clip-path: inset(18% 0 54% 0); }
+  48% { opacity: 1; transform: translateX(15px); clip-path: inset(66% 0 6% 0); }
+  62% { opacity: 0.95; transform: translateX(-18px); clip-path: inset(32% 0 38% 0); }
+  76% { opacity: 0.8; transform: translateX(9px); clip-path: inset(56% 0 16% 0); }
+  88% { opacity: 0.55; transform: translateX(-5px); clip-path: inset(12% 0 70% 0); }
   100% { opacity: 0; transform: translateX(0); clip-path: inset(0 0 100% 0); }
 }
 
-@keyframes wordmarkSliceRed {
+@keyframes wordmarkWhiteTear {
   0% { opacity: 0; transform: translateX(0); clip-path: inset(100% 0 0 0); }
-  12% { opacity: 0.6; transform: translateX(4px); clip-path: inset(48% 0 24% 0); }
-  28% { opacity: 0.55; transform: translateX(-3px); clip-path: inset(16% 0 58% 0); }
-  45% { opacity: 0.65; transform: translateX(4px); clip-path: inset(68% 0 10% 0); }
-  64% { opacity: 0.4; transform: translateX(-2px); clip-path: inset(34% 0 40% 0); }
-  82% { opacity: 0.3; transform: translateX(2px); clip-path: inset(58% 0 22% 0); }
+  10% { opacity: 0.95; transform: translateX(14px); clip-path: inset(52% 0 18% 0); }
+  22% { opacity: 0.9; transform: translateX(-15px); clip-path: inset(14% 0 58% 0); }
+  34% { opacity: 1; transform: translateX(16px); clip-path: inset(62% 0 10% 0); }
+  48% { opacity: 0.9; transform: translateX(-13px); clip-path: inset(24% 0 46% 0); }
+  62% { opacity: 0.95; transform: translateX(15px); clip-path: inset(4% 0 72% 0); }
+  76% { opacity: 0.75; transform: translateX(-8px); clip-path: inset(38% 0 34% 0); }
+  88% { opacity: 0.45; transform: translateX(4px); clip-path: inset(68% 0 12% 0); }
   100% { opacity: 0; transform: translateX(0); clip-path: inset(100% 0 0 0); }
 }
 
-@keyframes subtleJitter {
-  0% { transform: translateX(0); }
-  20% { transform: translateX(-1.5px); }
-  45% { transform: translateX(2px); }
-  75% { transform: translateX(-1px); }
-  100% { transform: translateX(0); }
+@keyframes blackCutBands {
+  0% { opacity: 0; }
+  10% {
+    opacity: 1;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 26%,
+      #070708 26%,
+      #070708 35%,
+      transparent 35%,
+      transparent 68%,
+      #070708 68%,
+      #070708 75%,
+      transparent 75%
+    );
+  }
+  22% {
+    opacity: 1;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 44%,
+      #070708 44%,
+      #070708 56%,
+      transparent 56%
+    );
+  }
+  34% {
+    opacity: 1;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 14%,
+      #070708 14%,
+      #070708 21%,
+      transparent 21%,
+      transparent 55%,
+      #070708 55%,
+      #070708 64%,
+      transparent 64%
+    );
+  }
+  48% {
+    opacity: 1;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 36%,
+      #070708 36%,
+      #070708 47%,
+      transparent 47%,
+      transparent 78%,
+      #070708 78%,
+      #070708 85%,
+      transparent 85%
+    );
+  }
+  62% {
+    opacity: 1;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 22%,
+      #070708 22%,
+      #070708 33%,
+      transparent 33%
+    );
+  }
+  76% {
+    opacity: 0.9;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 58%,
+      #070708 58%,
+      #070708 65%,
+      transparent 65%
+    );
+  }
+  100% { opacity: 0; }
 }
 
-@keyframes subtleSliceCyan {
+/* --- Tagline & Scroll Keyframes --- */
+@keyframes subCorrupt {
+  0% { transform: translateX(0); color: var(--film-stone); text-shadow: none; }
+  15% { transform: translateX(-5px); color: #ffffff; text-shadow: 6px 0 0 #e62429; }
+  32% { transform: translateX(6px); color: #e62429; text-shadow: -6px 0 0 #ffffff; }
+  50% { transform: translateX(-4px); color: #ffffff; text-shadow: 5px 0 0 #e62429; }
+  72% { transform: translateX(3px); color: #e62429; text-shadow: -4px 0 0 #ffffff; }
+  88% { transform: translateX(-2px); color: var(--film-ivory); text-shadow: 2px 0 0 rgba(230, 36, 41, 0.7); }
+  100% { transform: translateX(0); color: var(--film-stone); text-shadow: none; }
+}
+
+@keyframes subRedTear {
   0% { opacity: 0; transform: translateX(0); clip-path: inset(0 0 100% 0); }
-  20% { opacity: 0.45; transform: translateX(-2.5px); clip-path: inset(10% 0 52% 0); }
-  50% { opacity: 0.38; transform: translateX(2px); clip-path: inset(48% 0 16% 0); }
-  78% { opacity: 0.25; transform: translateX(-1px); clip-path: inset(25% 0 40% 0); }
+  15% { opacity: 0.9; transform: translateX(-7px); clip-path: inset(0% 0 48% 0); }
+  32% { opacity: 0.95; transform: translateX(8px); clip-path: inset(44% 0 8% 0); }
+  50% { opacity: 0.85; transform: translateX(-6px); clip-path: inset(18% 0 36% 0); }
+  72% { opacity: 0.65; transform: translateX(4px); clip-path: inset(52% 0 10% 0); }
   100% { opacity: 0; transform: translateX(0); clip-path: inset(0 0 100% 0); }
 }
 
-@keyframes subtleSliceRed {
+@keyframes subWhiteTear {
   0% { opacity: 0; transform: translateX(0); clip-path: inset(100% 0 0 0); }
-  20% { opacity: 0.42; transform: translateX(2.5px); clip-path: inset(46% 0 14% 0); }
-  50% { opacity: 0.35; transform: translateX(-2px); clip-path: inset(14% 0 50% 0); }
-  78% { opacity: 0.22; transform: translateX(1px); clip-path: inset(35% 0 32% 0); }
+  15% { opacity: 0.88; transform: translateX(7px); clip-path: inset(46% 0 10% 0); }
+  32% { opacity: 0.9; transform: translateX(-7px); clip-path: inset(8% 0 50% 0); }
+  50% { opacity: 0.8; transform: translateX(5px); clip-path: inset(32% 0 26% 0); }
+  72% { opacity: 0.6; transform: translateX(-3px); clip-path: inset(12% 0 48% 0); }
   100% { opacity: 0; transform: translateX(0); clip-path: inset(100% 0 0 0); }
+}
+
+@keyframes blackCutThin {
+  0% { opacity: 0; }
+  18% {
+    opacity: 1;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 35%,
+      #070708 35%,
+      #070708 58%,
+      transparent 58%
+    );
+  }
+  45% {
+    opacity: 1;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 18%,
+      #070708 18%,
+      #070708 38%,
+      transparent 38%
+    );
+  }
+  72% {
+    opacity: 0.85;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 55%,
+      #070708 55%,
+      #070708 72%,
+      transparent 72%
+    );
+  }
+  100% { opacity: 0; }
 }
 
 @keyframes titleReveal {
@@ -287,7 +479,8 @@ body,
   .cinema-identity,
   .glitch-target,
   .glitch-target::before,
-  .glitch-target::after {
+  .glitch-target::after,
+  .glitch-cut {
     animation: none !important;
   }
   .cinema-identity {
@@ -295,7 +488,8 @@ body,
     transform: translateY(-6vh);
   }
   .glitch-target::before,
-  .glitch-target::after {
+  .glitch-target::after,
+  .glitch-cut {
     opacity: 0 !important;
   }
 }
