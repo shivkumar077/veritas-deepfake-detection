@@ -263,6 +263,71 @@ body,
   mix-blend-mode: overlay;
 }
 
+/* 3D Orbiting Flying Traffic Canvases */
+.flying-traffic-back,
+.flying-traffic-front {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.flying-traffic-back {
+  z-index: 1;
+}
+
+.flying-traffic-front {
+  z-index: 4;
+}
+
+/* Foreground cyber-spire overlapping lower stem of 'I' in VERITAS */
+.foreground-spire-wrap {
+  position: absolute;
+  left: 47.4%;
+  bottom: 0;
+  height: 54vh;
+  width: clamp(56px, 6.2vw, 96px);
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.foreground-spire-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 0 18px rgba(0, 0, 0, 0.85));
+}
+
+.spire-beacon {
+  animation: spireBeacon 3.4s steps(1, end) infinite;
+}
+
+/* Distant sweeping sky searchlights */
+.sky-searchlight {
+  position: absolute;
+  bottom: 22%;
+  width: 18vw;
+  height: 75vh;
+  pointer-events: none;
+  transform-origin: bottom center;
+  opacity: 0.09;
+  filter: blur(18px);
+}
+
+.sky-searchlight-left {
+  left: 20%;
+  background: linear-gradient(to top, rgba(117, 229, 242, 0.45), transparent 78%);
+  clip-path: polygon(46% 100%, 54% 100%, 100% 0%, 0% 0%);
+  animation: sweepLeft 19s ease-in-out infinite alternate;
+}
+
+.sky-searchlight-right {
+  right: 22%;
+  background: linear-gradient(to top, rgba(230, 36, 41, 0.36), transparent 78%);
+  clip-path: polygon(46% 100%, 54% 100%, 100% 0%, 0% 0%);
+  animation: sweepRight 23s ease-in-out infinite alternate;
+}
+
 /* Centerpiece wordmark + tagline embedded in the canyon depth plane */
 .cinema-identity {
   position: relative;
@@ -272,7 +337,7 @@ body,
   align-items: center;
   text-align: center;
   padding: 0 4vw;
-  transform: translateY(-2.5vh);
+  transform: translateY(-6vh);
   animation: titleReveal 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -280,16 +345,16 @@ body,
   margin: 0;
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(3.3rem, 11.4vw, 9.8rem);
+  font-size: clamp(2.85rem, 8.8vw, 7.4rem);
   line-height: 0.92;
-  letter-spacing: 0.12em;
-  padding-left: 0.12em;
+  letter-spacing: 0.14em;
+  padding-left: 0.14em;
   /* Warm atmospheric ivory with delicate cyan/crimson city reflections */
   color: #e6dfd3;
   text-shadow:
-    -2px 0 14px rgba(108, 210, 238, 0.15),
-    2px 0 16px rgba(220, 48, 52, 0.2),
-    0 14px 44px rgba(0, 0, 0, 0.72);
+    -2px 0 14px rgba(108, 210, 238, 0.18),
+    2px 0 16px rgba(220, 48, 52, 0.22),
+    0 14px 44px rgba(0, 0, 0, 0.78);
 }
 
 .cinema-tagline {
@@ -300,17 +365,20 @@ body,
   letter-spacing: 0.42em;
   padding-left: 0.42em;
   text-transform: uppercase;
-  color: #a7a197;
-  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+  color: #bab4aa;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
 }
 
 /* Lower-middle subtle scroll affordance (~76-80% down viewport) */
 .cinema-scroll-wrap {
   position: absolute;
-  bottom: clamp(16%, 20vh, 23%);
+  bottom: clamp(14%, 18vh, 21%);
   left: 50%;
   transform: translateX(-50%);
   z-index: 5;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(5, 6, 8, 0.65) 0%, transparent 80%);
 }
 
 .cinema-scroll {
@@ -321,9 +389,10 @@ body,
   letter-spacing: 0.36em;
   padding-left: 0.36em;
   text-transform: uppercase;
-  color: var(--film-stone);
+  color: #d4cec4;
   white-space: nowrap;
-  opacity: 0.54;
+  opacity: 0.76;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
 }
 
 /* -------------------------------------------------------------------------
@@ -642,12 +711,27 @@ body,
 @keyframes titleReveal {
   from {
     opacity: 0;
-    transform: translateY(calc(-2.5vh + 10px));
+    transform: translateY(calc(-6vh + 10px));
   }
   to {
     opacity: 1;
-    transform: translateY(-2.5vh);
+    transform: translateY(-6vh);
   }
+}
+
+@keyframes spireBeacon {
+  0%, 60%, 66%, 100% { opacity: 0.95; }
+  62%, 64% { opacity: 0.15; }
+}
+
+@keyframes sweepLeft {
+  0% { transform: rotate(-16deg); }
+  100% { transform: rotate(12deg); }
+}
+
+@keyframes sweepRight {
+  0% { transform: rotate(18deg); }
+  100% { transform: rotate(-10deg); }
 }
 
 @keyframes frontHazeVeil {
@@ -743,6 +827,10 @@ body,
   .cinema-city-fg {
     background-position: 50% 46%;
   }
+  .foreground-spire-wrap {
+    height: 49vh;
+    left: 46.8%;
+  }
 }
 
 @media (max-width: 640px) {
@@ -765,6 +853,8 @@ body,
   .cinema-city-fg,
   .cinema-haze,
   .cinema-front-haze,
+  .sky-searchlight,
+  .spire-beacon,
   .neon-node,
   .vtrail-beam,
   .living-window,
@@ -778,7 +868,7 @@ body,
   }
   .cinema-identity {
     opacity: 1;
-    transform: translateY(-2.5vh);
+    transform: translateY(-6vh);
   }
   .vtrail-beam,
   .living-window,

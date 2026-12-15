@@ -91,8 +91,10 @@ const LIVING_WINDOWS: WindowCell[] = [
 export function CityAtmosphere() {
   return (
     <div className="city-atmosphere" aria-hidden="true">
-      {/* Gentle atmospheric haze */}
+      {/* Gentle atmospheric haze + subtle distant aerial searchlights */}
       <div className="cinema-haze" />
+      <div className="sky-searchlight sky-searchlight-left" />
+      <div className="sky-searchlight sky-searchlight-right" />
 
       {/* Independent neon flickers & brightness surges */}
       {NEON_NODES.map((node) => (
