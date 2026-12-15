@@ -127,40 +127,55 @@ export function AnalysisWorkspace({ health }: AnalysisWorkspaceProps) {
   ];
 
   return (
-    <section id="workspace" className="section">
-      <div className="container">
-        <p className="eyebrow">04 // ANALYSIS WORKSPACE</p>
-        <h2 className="section-title">Inspect a video clip</h2>
-        <p className="section-lead">
-          Videos are automatically normalized before sampling {sampleCount} evenly spaced
-          frames. Both original and normalized temporary files are deleted immediately
-          after processing.
+    <section id="workspace" className="lab-section">
+      <div className="lab-container workspace-stage">
+        <div className="lab-header">
+          <div>
+            <p className="lab-eyebrow">FORENSIC INTAKE // UPLOAD &amp; ANALYSIS</p>
+            <h2 className="lab-title">Submit a video clip for inspection</h2>
+          </div>
+          <span className="lab-status-pill">
+            <span
+              className={`lab-status-dot ${health?.status === 'ok' && health?.model_loaded ? 'online' : 'offline'}`}
+            />
+            {health?.status === 'ok'
+              ? health.model_loaded
+                ? 'API + MobileNetV2 Ready'
+                : 'Model Missing'
+              : 'API Offline'}
+          </span>
+        </div>
+
+        <p className="lab-lead">
+          Videos are automatically normalized to H.264 MP4 before sampling {sampleCount} evenly
+          spaced 224×224 RGB frames. Original and normalized temporary files are deleted
+          immediately after analysis.
         </p>
 
-        <div className="limits-row">
-          <div className="limit-chip">
+        <div className="lab-limits-row">
+          <div className="lab-limit-chip">
             <span className="label">Formats</span>
-            <span className="val mono">MP4, MOV, AVI, MKV, WEBM</span>
+            <span className="val mono">MP4 · MOV · AVI · MKV · WEBM</span>
           </div>
-          <div className="limit-chip">
-            <span className="label">Max File Size</span>
+          <div className="lab-limit-chip">
+            <span className="label">Max Size</span>
             <span className="val mono">{maxSizeMb} MB</span>
           </div>
-          <div className="limit-chip">
+          <div className="lab-limit-chip">
             <span className="label">Max Duration</span>
-            <span className="val mono">{Math.round(maxDurSec / 60)} minutes ({maxDurSec}s)</span>
+            <span className="val mono">{Math.round(maxDurSec / 60)} min ({maxDurSec}s)</span>
           </div>
-          <div className="limit-chip">
+          <div className="lab-limit-chip">
             <span className="label">Model Input</span>
             <span className="val mono">{sampleCount} × 224×224 RGB</span>
           </div>
         </div>
 
-        <div className="workspace-grid">
-          {/* Left: Dropzone + Video Preview */}
+        <div className="lab-grid">
+          {/* Left: Corner-Bracketed Forensics Dropzone + Video Preview */}
           <div>
             <div
-              className={`dropzone ${dragging ? 'dragging' : ''}`}
+              className={`lab-dropzone ${dragging ? 'dragging' : ''} ${isAnalyzing ? 'scanning' : ''}`}
               onDragOver={(e) => {
                 e.preventDefault();
                 setDragging(true);
@@ -178,11 +193,17 @@ export function AnalysisWorkspace({ health }: AnalysisWorkspaceProps) {
                 if (e.key === 'Enter' || e.key === ' ') inputRef.current?.click();
               }}
             >
-              <UploadCloud size={32} color="var(--accent)" style={{ marginBottom: '0.75rem' }} />
-              <div style={{ fontWeight: 600, marginBottom: '0.35rem' }}>
+              <span className="bracket tl" aria-hidden="true" />
+              <span className="bracket tr" aria-hidden="true" />
+              <span className="bracket bl" aria-hidden="true" />
+              <span className="bracket br" aria-hidden="true" />
+              {isAnalyzing && <span className="dropzone-scan-beam" aria-hidden="true" />}
+
+              <UploadCloud size={30} color="#6fdceb" style={{ marginBottom: '0.75rem' }} />
+              <div style={{ fontWeight: 600, marginBottom: '0.35rem', color: '#e6dfd3' }}>
                 Drop a video clip here or click to browse
               </div>
-              <div className="mono" style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+              <div className="mono" style={{ fontSize: '0.75rem', color: '#98938a' }}>
                 MP4 · MOV · AVI · MKV · WEBM (max {maxSizeMb} MB, {maxDurSec}s)
               </div>
               <input
@@ -195,61 +216,59 @@ export function AnalysisWorkspace({ health }: AnalysisWorkspaceProps) {
             </div>
 
             {selectedFile && (
-              <div className="card" style={{ marginTop: '1rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.75rem' }}>
-                  <FileVideo size={18} color="var(--accent)" />
-                  <strong style={{ wordBreak: 'break-all' }}>{selectedFile.name}</strong>
+              <div className="lab-card" style={{ marginTop: '1rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.5rem' }}>
+                  <FileVideo size={17} color="#6fdceb" />
+                  <strong style={{ wordBreak: 'break-all', color: '#e6dfd3' }}>{selectedFile.name}</strong>
                 </div>
-                <div className="mono" style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
-                  Size: {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB · Type: {selectedFile.type || 'video container'}
+                <div className="mono" style={{ fontSize: '0.75rem', color: '#98938a', marginBottom: '0.75rem' }}>
+                  {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB · {selectedFile.type || 'video container'}
                 </div>
                 {previewUrl && (
                   <video
                     src={previewUrl}
                     controls
-                    style={{ width: '100%', maxHeight: '260px', borderRadius: '6px', background: '#000' }}
+                    style={{ width: '100%', maxHeight: '260px', borderRadius: '4px', background: '#000' }}
                   />
                 )}
               </div>
             )}
           </div>
 
-          {/* Right: Action + Real Pipeline Status */}
-          <div className="card">
-            <h3 style={{ margin: '0 0 0.75rem 0', fontSize: '1.05rem' }}>Pipeline Execution</h3>
+          {/* Right: Execution Button + Real Pipeline Stages */}
+          <div className="lab-card">
+            <h3 style={{ margin: '0 0 0.85rem 0', fontSize: '1rem', color: '#e6dfd3' }}>
+              Pipeline Execution
+            </h3>
             <button
               type="button"
-              className="primary-cta"
+              className="lab-cta"
               disabled={!selectedFile || isAnalyzing}
               onClick={runAnalysis}
-              style={{
-                width: '100%',
-                justifyContent: 'center',
-                opacity: !selectedFile || isAnalyzing ? 0.55 : 1,
-                cursor: !selectedFile || isAnalyzing ? 'not-allowed' : 'pointer',
-              }}
             >
               {isAnalyzing ? (
                 <>
-                  <Loader2 size={16} className="spin" /> Running Forensics Pipeline...
+                  <Loader2 size={16} className="lab-spin" /> Running Forensics Pipeline...
                 </>
               ) : (
                 'Run Deepfake & Fuzzy Analysis'
               )}
             </button>
 
-            <ul className="stage-list" aria-live="polite">
+            <ul className="lab-stage-list" aria-live="polite">
               {pipelineStages.map((s) => {
-                const isDone = stageIndex >= s.id && (!isAnalyzing || s.id < 2 || (s.id === 2 && uploadPct >= 100));
+                const isDone =
+                  stageIndex >= s.id &&
+                  (!isAnalyzing || s.id < 2 || (s.id === 2 && uploadPct >= 100));
                 const isActive = isAnalyzing && s.id >= 2 && stageIndex === 2;
                 return (
                   <li
                     key={s.id}
-                    className={`stage-item ${isDone ? 'done' : isActive ? 'active' : ''}`}
+                    className={`lab-stage-item ${isDone ? 'done' : isActive ? 'active' : ''}`}
                   >
                     <CheckCircle2
                       size={14}
-                      color={isDone ? 'var(--accent)' : 'var(--text-muted)'}
+                      color={isDone ? '#6fdceb' : isActive ? '#e62429' : '#65615a'}
                     />
                     <span>{s.label}</span>
                   </li>
@@ -258,8 +277,8 @@ export function AnalysisWorkspace({ health }: AnalysisWorkspaceProps) {
             </ul>
 
             {errorMsg && (
-              <div className="alert-error" style={{ marginTop: '1rem' }} role="alert">
-                <strong className="mono" style={{ fontSize: '0.76rem', display: 'block' }}>
+              <div className="lab-alert-error" style={{ marginTop: '1rem' }} role="alert">
+                <strong className="mono" style={{ fontSize: '0.74rem', display: 'block' }}>
                   ANALYSIS STOPPED
                 </strong>
                 <span style={{ fontSize: '0.88rem' }}>{errorMsg}</span>

@@ -14,109 +14,124 @@ export function ResultsPanel({ result }: ResultsPanelProps) {
   return (
     <motion.div
       id="results-view"
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
-      style={{ marginTop: '2rem' }}
+      transition={{ duration: 0.45, ease: 'easeOut' }}
+      style={{ marginTop: '2.25rem' }}
     >
-      <p className="eyebrow">RESULTS // FORENSIC REPORT</p>
+      <p className="lab-eyebrow">RESULTS // FORENSIC REPORT</p>
 
-      {/* Distinct A, B, C result cards */}
-      <div className="results-metrics">
-        <div className="card-elevated">
-          <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+      <div className="lab-results-grid">
+        <motion.div
+          className="lab-card-elevated"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.05 }}
+        >
+          <span className="mono" style={{ fontSize: '0.7rem', color: '#98938a' }}>
             A. MODEL FAKE PROBABILITY
           </span>
-          <div style={{ fontSize: '2rem', fontWeight: 700, marginTop: '0.35rem' }}>
+          <div style={{ fontSize: '2.1rem', fontWeight: 700, marginTop: '0.35rem', color: '#6fdceb' }}>
             {(result.mean_fake_probability * 100).toFixed(1)}%
           </div>
-          <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+          <div className="mono" style={{ fontSize: '0.72rem', color: '#98938a' }}>
             Mean across {result.frames_analysed} frames
           </div>
-        </div>
+        </motion.div>
 
-        <div className="card-elevated">
-          <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+        <motion.div
+          className="lab-card-elevated"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.12 }}
+        >
+          <span className="mono" style={{ fontSize: '0.7rem', color: '#98938a' }}>
             B. MODEL CLASSIFICATION
           </span>
-          <div style={{ marginTop: '0.55rem' }}>
-            <span className={`badge ${result.model_classification}`} style={{ fontSize: '1rem', padding: '0.35rem 0.85rem' }}>
+          <div style={{ marginTop: '0.6rem' }}>
+            <span className={`lab-badge ${result.model_classification}`}>
               {result.model_classification}
             </span>
           </div>
-          <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
+          <div className="mono" style={{ fontSize: '0.72rem', color: '#98938a', marginTop: '0.55rem' }}>
             Threshold {result.classification_threshold.toFixed(2)} (REAL=0, FAKE=1)
           </div>
-        </div>
+        </motion.div>
 
-        <div className="card-elevated">
-          <span className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+        <motion.div
+          className="lab-card-elevated"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, delay: 0.19 }}
+        >
+          <span className="mono" style={{ fontSize: '0.7rem', color: '#98938a' }}>
             C. FUZZY RISK ASSESSMENT
           </span>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginTop: '0.35rem' }}>
-            <span style={{ fontSize: '2rem', fontWeight: 700 }}>
+            <span style={{ fontSize: '2.1rem', fontWeight: 700, color: '#e6dfd3' }}>
               {fuzzy.risk_score.toFixed(1)}
             </span>
-            <span className={`badge ${fuzzy.risk_category}`}>{fuzzy.risk_category}</span>
+            <span className={`lab-badge ${fuzzy.risk_category}`}>{fuzzy.risk_category}</span>
           </div>
-          <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+          <div className="mono" style={{ fontSize: '0.72rem', color: '#98938a' }}>
             Consistency {(fuzzy.consistency_score * 100).toFixed(0)}% · Experimental indicator
           </div>
-        </div>
+        </motion.div>
       </div>
 
-      {/* Summary + Normalization details */}
-      <div className="card" style={{ marginBottom: '1.25rem' }}>
-        <p style={{ margin: '0 0 0.75rem 0' }}>{result.summary_explanation}</p>
-        <p className="mono" style={{ margin: 0, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+      <div className="lab-card" style={{ marginBottom: '1.25rem' }}>
+        <p style={{ margin: '0 0 0.65rem 0', color: '#e6dfd3' }}>{result.summary_explanation}</p>
+        <p className="mono" style={{ margin: 0, fontSize: '0.76rem', color: '#98938a' }}>
           {fuzzy.explanation}
         </p>
       </div>
 
-      <div className="limits-row">
-        <div className="limit-chip">
+      <div className="lab-limits-row">
+        <div className="lab-limit-chip">
           <span className="label">Original Video</span>
           <span className="val mono">
             {norm.original_format} · {norm.original_width}×{norm.original_height} ({norm.original_orientation})
           </span>
         </div>
-        <div className="limit-chip">
+        <div className="lab-limit-chip">
           <span className="label">Normalized MP4</span>
           <span className="val mono">
             {norm.normalized_width}×{norm.normalized_height} ({norm.normalized_orientation})
           </span>
         </div>
-        <div className="limit-chip">
+        <div className="lab-limit-chip">
           <span className="label">Mean / Median / Std</span>
           <span className="val mono">
-            {result.mean_fake_probability.toFixed(3)} / {result.median_fake_probability.toFixed(3)} / {result.std_fake_probability.toFixed(3)}
+            {result.mean_fake_probability.toFixed(3)} / {result.median_fake_probability.toFixed(3)} /{' '}
+            {result.std_fake_probability.toFixed(3)}
           </span>
         </div>
-        <div className="limit-chip">
-          <span className="label">Duration & Rotation</span>
+        <div className="lab-limit-chip">
+          <span className="label">Duration &amp; Rotation</span>
           <span className="val mono">
             {norm.duration_seconds.toFixed(1)}s · {norm.rotation_degrees}°
           </span>
         </div>
       </div>
 
-      {/* Frame-by-frame probabilities */}
-      <div className="card" style={{ marginBottom: '1.25rem' }}>
-        <h3 style={{ margin: '0 0 1rem 0', fontSize: '1rem' }}>
+      <div className="lab-card" style={{ marginBottom: '1.25rem' }}>
+        <h3 style={{ margin: '0 0 1rem 0', fontSize: '0.98rem', color: '#e6dfd3' }}>
           Frame-by-Frame FAKE Probabilities ({result.frames_analysed} Sampled Frames)
         </h3>
-        {result.frame_results.map((fp) => {
+        {result.frame_results.map((fp, idx) => {
           const pct = fp.fake_probability * 100;
           const isHigh = fp.fake_probability >= result.classification_threshold;
           return (
-            <div key={fp.frame_index} className="bar-row">
+            <div key={fp.frame_index} className="lab-bar-row">
               <span>
                 #{fp.frame_index + 1} · {fp.timestamp_seconds.toFixed(2)}s
               </span>
-              <div className="bar-track">
-                <div
-                  className={`bar-fill ${isHigh ? 'high' : ''}`}
-                  style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
+              <div className="lab-bar-track">
+                <motion.div
+                  className={`lab-bar-fill ${isHigh ? 'high' : ''}`}
+                  initial={{ width: 0 }}
+                  animate={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
+                  transition={{ duration: 0.55, delay: 0.08 * idx, ease: 'easeOut' }}
                 />
               </div>
               <span style={{ textAlign: 'right' }}>{pct.toFixed(1)}%</span>
@@ -125,8 +140,7 @@ export function ResultsPanel({ result }: ResultsPanelProps) {
         })}
       </div>
 
-      {/* Active Fuzzy Rules */}
-      <div className="card" style={{ marginBottom: '1.25rem' }}>
+      <div className="lab-card" style={{ marginBottom: '1.25rem' }}>
         <button
           type="button"
           onClick={() => setShowRules((s) => !s)}
@@ -134,13 +148,14 @@ export function ResultsPanel({ result }: ResultsPanelProps) {
             width: '100%',
             background: 'none',
             border: 'none',
-            color: 'var(--text)',
+            color: '#e6dfd3',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             padding: 0,
-            fontSize: '0.96rem',
+            fontSize: '0.94rem',
             fontWeight: 600,
+            cursor: 'pointer',
           }}
         >
           <span>Active Fuzzy Rules ({fuzzy.active_rules.length})</span>
@@ -148,8 +163,8 @@ export function ResultsPanel({ result }: ResultsPanelProps) {
         </button>
 
         {showRules && (
-          <div className="table-wrap" style={{ marginTop: '1rem' }}>
-            <table className="data-table">
+          <div className="lab-table-wrap" style={{ marginTop: '1rem' }}>
+            <table className="lab-table">
               <thead>
                 <tr>
                   <th>Rule</th>
@@ -166,7 +181,7 @@ export function ResultsPanel({ result }: ResultsPanelProps) {
                     <td>{r.antecedent_prob}</td>
                     <td>{r.antecedent_consistency}</td>
                     <td>
-                      <span className={`badge ${r.consequent_risk.toUpperCase()}`}>
+                      <span className={`lab-badge ${r.consequent_risk.toUpperCase()}`}>
                         {r.consequent_risk.toUpperCase()}
                       </span>
                     </td>
@@ -179,11 +194,11 @@ export function ResultsPanel({ result }: ResultsPanelProps) {
         )}
       </div>
 
-      <div className="alert-warning">
-        <strong className="mono" style={{ fontSize: '0.78rem', display: 'block', marginBottom: '0.25rem' }}>
+      <div className="lab-alert-warning">
+        <strong className="mono" style={{ fontSize: '0.74rem', display: 'block', marginBottom: '0.25rem' }}>
           EXPERIMENTAL PROTOTYPE NOTICE
         </strong>
-        <span style={{ fontSize: '0.88rem' }}>{result.disclaimer}</span>
+        <span style={{ fontSize: '0.86rem' }}>{result.disclaimer}</span>
       </div>
     </motion.div>
   );
