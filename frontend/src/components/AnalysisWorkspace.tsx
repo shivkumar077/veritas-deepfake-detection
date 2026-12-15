@@ -223,9 +223,10 @@ export function AnalysisWorkspace() {
             <CheckCircle2 size={42} color="#6ee7b7" strokeWidth={1.6} style={{ marginBottom: '0.85rem' }} />
             <div className="dropzone-heading">Analysis Done</div>
             <p className="done-note">
-              Click below to view the results. Heads up: the current model&apos;s prediction
-              quality is pretty rough right now (experimental baseline, test ROC-AUC 0.5835)
-              — we&apos;re working to improve it ASAP.
+              <strong style={{ display: 'block', letterSpacing: '0.04em' }}>
+                THE MODEL IS DOG SHIT AS OF NOW 🫡
+              </strong>
+              we are working to fix the results.
             </p>
             <div className="glass-actions-row" style={{ maxWidth: '420px', margin: '0 auto' }}>
               <button
