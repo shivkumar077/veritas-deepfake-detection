@@ -190,7 +190,6 @@ export function App() {
             text="VERITAS"
             variant="wordmark"
             className="cinema-wordmark"
-            repeatWhileHovered
           />
           <GlitchText
             as="p"

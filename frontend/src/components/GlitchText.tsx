@@ -7,7 +7,6 @@ interface GlitchTextProps {
   as: 'h1' | 'p';
   variant: GlitchVariant;
   className?: string;
-  repeatWhileHovered?: boolean;
 }
 
 const BURST_DURATION_MS: Record<GlitchVariant, number> = {
@@ -16,15 +15,19 @@ const BURST_DURATION_MS: Record<GlitchVariant, number> = {
   scroll: 400,
 };
 
+const INITIAL_DELAY_MS: Record<GlitchVariant, number> = {
+  wordmark: 900,
+  tagline: 1850,
+  scroll: 2650,
+};
+
 export function GlitchText({
   text,
   as: Tag,
   variant,
   className = '',
-  repeatWhileHovered = false,
 }: GlitchTextProps) {
   const [isGlitching, setIsGlitching] = useState(false);
-  const isHoveredRef = useRef(false);
   const burstTimerRef = useRef<number | null>(null);
   const nextBurstTimerRef = useRef<number | null>(null);
 
@@ -39,84 +42,47 @@ export function GlitchText({
     }
   }, []);
 
-  const prefersReducedMotion = () =>
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
 
-  const triggerBurst = useCallback(() => {
-    if (prefersReducedMotion()) return;
+    let cancelled = false;
 
-    if (burstTimerRef.current !== null) {
-      window.clearTimeout(burstTimerRef.current);
-    }
+    const runCycle = () => {
+      if (cancelled) return;
+      setIsGlitching(true);
 
-    setIsGlitching(true);
-    burstTimerRef.current = window.setTimeout(() => {
-      setIsGlitching(false);
-      burstTimerRef.current = null;
+      burstTimerRef.current = window.setTimeout(() => {
+        if (cancelled) return;
+        setIsGlitching(false);
+        burstTimerRef.current = null;
 
-      if (repeatWhileHovered && isHoveredRef.current) {
-        // 1.0s - 1.9s controlled pause between bursts while hovered
-        const delayMs = 1000 + Math.floor(Math.random() * 900);
+        // Automatic 3-4 second interval between bursts
+        const delayMs = 3000 + Math.floor(Math.random() * 1000);
         nextBurstTimerRef.current = window.setTimeout(() => {
           nextBurstTimerRef.current = null;
-          if (isHoveredRef.current) {
-            triggerBurst();
-          }
+          runCycle();
         }, delayMs);
-      }
-    }, BURST_DURATION_MS[variant]);
-  }, [repeatWhileHovered, variant]);
+      }, BURST_DURATION_MS[variant]);
+    };
 
-  useEffect(() => {
-    return () => clearTimers();
-  }, [clearTimers]);
-
-  const handlePointerEnter = () => {
-    isHoveredRef.current = true;
-    if (!isGlitching) {
-      triggerBurst();
-    }
-  };
-
-  const handlePointerLeave = () => {
-    isHoveredRef.current = false;
-    if (nextBurstTimerRef.current !== null) {
-      window.clearTimeout(nextBurstTimerRef.current);
+    nextBurstTimerRef.current = window.setTimeout(() => {
       nextBurstTimerRef.current = null;
-    }
-  };
+      runCycle();
+    }, INITIAL_DELAY_MS[variant]);
 
-  const handleFocus = () => {
-    if (!isGlitching) {
-      triggerBurst();
-    }
-  };
-
-  const handleBlur = () => {
-    isHoveredRef.current = false;
-    if (nextBurstTimerRef.current !== null) {
-      window.clearTimeout(nextBurstTimerRef.current);
-      nextBurstTimerRef.current = null;
-    }
-  };
-
-  const handlePointerDown = (e: React.PointerEvent) => {
-    if (e.pointerType === 'touch') {
-      triggerBurst();
-    }
-  };
+    return () => {
+      cancelled = true;
+      clearTimers();
+    };
+  }, [clearTimers, variant]);
 
   return (
     <Tag
       className={`glitch-target glitch-${variant} ${isGlitching ? 'is-glitching' : ''} ${className}`.trim()}
       data-text={text}
-      tabIndex={0}
-      onPointerEnter={handlePointerEnter}
-      onPointerLeave={handlePointerLeave}
-      onPointerDown={handlePointerDown}
-      onFocus={handleFocus}
-      onBlur={handleBlur}
     >
       {text}
       <span className="glitch-cut" aria-hidden="true" />
