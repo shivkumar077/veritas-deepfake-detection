@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import neonCityFgUrl from './assets/neon-city-foreground.webp';
 import neonCityUrl from './assets/neon-city-hero.webp';
 import { AnalysisWorkspace } from './components/AnalysisWorkspace';
@@ -8,28 +8,11 @@ import { CityAtmosphere } from './components/CityAtmosphere';
 import { FlyingTraffic3D } from './components/FlyingTraffic3D';
 import { ForegroundSpire } from './components/ForegroundSpire';
 import { GlitchText } from './components/GlitchText';
-import type { HealthResponse } from './types/analysis';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/health')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: HealthResponse | null) => {
-        if (active && data) setHealth(data);
-      })
-      .catch(() => {
-        if (active) setHealth(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   useEffect(() => {
     const prefersReduced =
@@ -38,23 +21,23 @@ export function App() {
     if (prefersReduced || !rootRef.current) return;
 
     const ctx = gsap.context(() => {
-      // 1. Scrubbed VERITAS exit on scroll down -> smooth return on scroll up
+      // 1. VERITAS & tagline disappear smoothly as you scroll down (and return on scroll up)
       gsap.to('.cinema-identity', {
-        scale: 0.72,
+        scale: 0.78,
         opacity: 0,
-        y: -90,
+        y: -110,
         ease: 'none',
         scrollTrigger: {
           trigger: '.cinema-screen',
           start: 'top top',
-          end: '75% top',
+          end: '68% top',
           scrub: true,
         },
       });
 
       gsap.to('.cinema-scroll-wrap', {
         opacity: 0,
-        y: 18,
+        y: 22,
         ease: 'none',
         scrollTrigger: {
           trigger: '.cinema-screen',
@@ -64,56 +47,48 @@ export function App() {
         },
       });
 
-      gsap.to('.foreground-spire-wrap', {
-        y: -55,
+      // 2. Gently blur and soften the living city backdrop as the upload workspace enters
+      gsap.to('.cinema-backdrop-blur', {
+        opacity: 1,
         ease: 'none',
         scrollTrigger: {
           trigger: '.cinema-screen',
-          start: 'top top',
+          start: '20% top',
           end: 'bottom top',
           scrub: true,
         },
       });
 
-      // 2. Forensic laser scanline seam sweep
-      gsap.fromTo(
-        '.lab-seam-beam',
-        { scaleX: 0, opacity: 0.2 },
-        {
-          scaleX: 1,
-          opacity: 1,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: '#workspace',
-            start: 'top 92%',
-            end: 'top 55%',
-            scrub: true,
-          },
-        }
-      );
+      gsap.to('.foreground-spire-wrap', {
+        opacity: 0.25,
+        y: -36,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.cinema-screen',
+          start: '15% top',
+          end: '90% top',
+          scrub: true,
+        },
+      });
 
-      // 3. 3D perspective camera-tilt settle into the Forensics Workspace
+      // 3. Smooth 3D glass workspace entrance
       gsap.fromTo(
         '.workspace-stage',
         {
           opacity: 0,
-          y: 64,
-          scale: 0.96,
-          rotateX: 7,
-          transformPerspective: 1200,
+          y: 52,
+          scale: 0.97,
         },
         {
           opacity: 1,
           y: 0,
           scale: 1,
-          rotateX: 0,
-          duration: 0.95,
-          ease: 'power3.out',
+          ease: 'power2.out',
           scrollTrigger: {
             trigger: '#workspace',
-            start: 'top 80%',
-            end: 'top 35%',
-            scrub: 0.6,
+            start: 'top 84%',
+            end: 'top 38%',
+            scrub: 0.5,
           },
         }
       );
@@ -128,20 +103,41 @@ export function App() {
 
   return (
     <div ref={rootRef} className="veritas-root">
-      <main className="cinema-screen">
-        {/* Layer 1: Full futuristic neon megacity backdrop */}
+      {/* Persistent Living City Backdrop (stays alive across the entire page) */}
+      <div className="cinema-backdrop" aria-hidden="true">
         <div
           className="cinema-city-bg"
           style={{ backgroundImage: `url(${neonCityUrl})` }}
-          aria-hidden="true"
         />
-
-        {/* Layer 2: Living city atmosphere + 4 background trails */}
         <CityAtmosphere />
         <FlyingTraffic3D />
-        <div className="cinema-readability" aria-hidden="true" />
+        <div className="cinema-readability" />
+        <div
+          className="cinema-city-fg"
+          style={{ backgroundImage: `url(${neonCityFgUrl})` }}
+        />
+        <ForegroundSpire />
+        <div className="cinema-front-haze" />
+        <div className="cinema-vignette" />
+        <svg className="cinema-grain">
+          <filter id="veritas-film-grain">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.78"
+              numOctaves="3"
+              stitchTiles="stitch"
+            />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#veritas-film-grain)" />
+        </svg>
 
-        {/* Layer 3: Integrated editorial typography */}
+        {/* Scroll-driven soft blur + dimming veil over the city */}
+        <div className="cinema-backdrop-blur" />
+      </div>
+
+      {/* Screen 1: Hero Typography Overlay */}
+      <main className="cinema-screen">
         <div className="cinema-identity">
           <GlitchText
             as="h1"
@@ -158,32 +154,6 @@ export function App() {
           />
         </div>
 
-        {/* Layer 4: Far-edge towers + foreground spire on 'I' */}
-        <div
-          className="cinema-city-fg"
-          style={{ backgroundImage: `url(${neonCityFgUrl})` }}
-          aria-hidden="true"
-        />
-        <ForegroundSpire />
-
-        {/* Layer 5: Front haze + vignette + 35mm grain */}
-        <div className="cinema-front-haze" aria-hidden="true" />
-        <div className="cinema-vignette" aria-hidden="true" />
-
-        <svg className="cinema-grain" aria-hidden="true">
-          <filter id="veritas-film-grain">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.78"
-              numOctaves="3"
-              stitchTiles="stitch"
-            />
-            <feColorMatrix type="saturate" values="0" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#veritas-film-grain)" />
-        </svg>
-
-        {/* Layer 6: Lower scroll cue (clickable to jump smoothly to workspace) */}
         <div
           className="cinema-scroll-wrap"
           onClick={scrollToWorkspace}
@@ -202,13 +172,8 @@ export function App() {
         </div>
       </main>
 
-      {/* Forensic scanline transition seam */}
-      <div className="lab-seam" aria-hidden="true">
-        <div className="lab-seam-beam" />
-      </div>
-
-      {/* Forensics Video Upload & Analysis Workspace */}
-      <AnalysisWorkspace health={health} />
+      {/* Screen 2: Minimalist Apple-Glass Video Upload Workspace */}
+      <AnalysisWorkspace />
     </div>
   );
 }
