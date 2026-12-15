@@ -1,51 +1,29 @@
-import { useEffect, useState } from 'react';
-import { AboutLimitations } from './components/AboutLimitations';
-import { AnalysisWorkspace } from './components/AnalysisWorkspace';
-import { CinematicHero } from './components/CinematicHero';
-import { HowItWorks } from './components/HowItWorks';
-import { MethodologySection } from './components/MethodologySection';
-import { Navbar } from './components/Navbar';
-import { useTheme } from './hooks/useTheme';
-import type { HealthResponse } from './types/analysis';
-
 export function App() {
-  const { theme, toggleTheme } = useTheme();
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/health')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: HealthResponse | null) => {
-        if (active && data) {
-          setHealth(data);
-        }
-      })
-      .catch(() => {
-        if (active) setHealth(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
   return (
-    <>
-      <Navbar theme={theme} onToggleTheme={toggleTheme} health={health} />
-      <main>
-        <CinematicHero />
-        <HowItWorks />
-        <MethodologySection />
-        <AnalysisWorkspace health={health} />
-        <AboutLimitations />
-      </main>
-      <footer className="footer">
-        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-          <span className="mono">VERITAS // See Beyond the Frame</span>
-          <span className="mono">Academic Prototype · MobileNetV2 + Mamdani Fuzzy Risk Engine</span>
-        </div>
-      </footer>
-    </>
+    <main className="cinema-screen">
+      <div className="cinema-light" aria-hidden="true" />
+      <div className="cinema-vignette" aria-hidden="true" />
+
+      <svg className="cinema-grain" aria-hidden="true">
+        <filter id="veritas-film-grain">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.78"
+            numOctaves="3"
+            stitchTiles="stitch"
+          />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#veritas-film-grain)" />
+      </svg>
+
+      <div className="cinema-identity">
+        <h1 className="cinema-wordmark">VERITAS</h1>
+        <p className="cinema-tagline">SEE BEYOND THE FRAME.</p>
+      </div>
+
+      <p className="cinema-scroll">SCROLL TO INSPECT</p>
+    </main>
   );
 }
 
