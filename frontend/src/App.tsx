@@ -1,3 +1,5 @@
+import { GlitchText } from './components/GlitchText';
+
 export function App() {
   return (
     <main className="cinema-screen">
@@ -18,11 +20,29 @@ export function App() {
       </svg>
 
       <div className="cinema-identity">
-        <h1 className="cinema-wordmark">VERITAS</h1>
-        <p className="cinema-tagline">SEE BEYOND THE FRAME.</p>
+        <GlitchText
+          as="h1"
+          text="VERITAS"
+          variant="wordmark"
+          className="cinema-wordmark"
+          repeatWhileHovered
+        />
+        <GlitchText
+          as="p"
+          text="SEE BEYOND THE FRAME."
+          variant="tagline"
+          className="cinema-tagline"
+        />
       </div>
 
-      <p className="cinema-scroll">SCROLL TO INSPECT</p>
+      <div className="cinema-scroll-wrap">
+        <GlitchText
+          as="p"
+          text="SCROLL TO INSPECT"
+          variant="scroll"
+          className="cinema-scroll"
+        />
+      </div>
     </main>
   );
 }

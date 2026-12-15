@@ -34,13 +34,12 @@ body,
 .cinema-light {
   position: absolute;
   inset: -25%;
-  background:
-    radial-gradient(
-      ellipse 52% 38% at 46% 42%,
-      var(--film-mist) 0%,
-      rgba(234, 230, 223, 0.018) 42%,
-      transparent 72%
-    );
+  background: radial-gradient(
+    ellipse 52% 38% at 46% 42%,
+    var(--film-mist) 0%,
+    rgba(234, 230, 223, 0.018) 42%,
+    transparent 72%
+  );
   pointer-events: none;
   animation: apertureDrift 26s ease-in-out infinite alternate;
 }
@@ -73,6 +72,9 @@ body,
 .cinema-identity {
   position: relative;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
   padding: 0 6vw;
   transform: translateY(-6vh);
@@ -86,7 +88,7 @@ body,
   font-size: clamp(3.5rem, 12.5vw, 10.75rem);
   line-height: 0.92;
   letter-spacing: 0.14em;
-  padding-left: 0.14em; /* optical centering for trailing letter-spacing */
+  padding-left: 0.14em;
   color: var(--film-ivory);
   text-shadow: 0 12px 48px rgba(0, 0, 0, 0.65);
 }
@@ -103,12 +105,15 @@ body,
 }
 
 /* Lower-middle subtle scroll affordance (~76-80% down viewport) */
-.cinema-scroll {
+.cinema-scroll-wrap {
   position: absolute;
   bottom: clamp(16%, 20vh, 23%);
   left: 50%;
   transform: translateX(-50%);
   z-index: 2;
+}
+
+.cinema-scroll {
   margin: 0;
   font-family: var(--font-mono);
   font-weight: 300;
@@ -118,20 +123,138 @@ body,
   text-transform: uppercase;
   color: var(--film-stone);
   white-space: nowrap;
-  opacity: 0.48;
-  animation: scrollBreathe 4.5s ease-in-out 1.4s infinite;
+  opacity: 0.54;
+}
+
+/* -------------------------------------------------------------------------
+   Interactive Cinematic Glitch Typography
+   ------------------------------------------------------------------------- */
+.glitch-target {
+  position: relative;
+  display: inline-block;
+  cursor: default;
+  outline: none;
+}
+
+.glitch-target:focus-visible {
+  outline: 1px solid rgba(234, 230, 223, 0.28);
+  outline-offset: 6px;
+}
+
+.glitch-target::before,
+.glitch-target::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  padding-left: inherit;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, clip-path, opacity;
+}
+
+.glitch-target::before {
+  color: rgba(117, 229, 242, 0.72);
+}
+
+.glitch-target::after {
+  color: rgba(224, 92, 92, 0.68);
+}
+
+/* Wordmark preset (~460ms) */
+.glitch-wordmark.is-glitching {
+  animation: wordmarkJitter 460ms steps(1, end) both;
+}
+.glitch-wordmark.is-glitching::before {
+  animation: wordmarkSliceCyan 460ms steps(1, end) both;
+}
+.glitch-wordmark.is-glitching::after {
+  animation: wordmarkSliceRed 460ms steps(1, end) both;
+}
+
+/* Tagline preset (~340ms, restrained) */
+.glitch-tagline.is-glitching {
+  animation: subtleJitter 340ms steps(1, end) both;
+}
+.glitch-tagline.is-glitching::before {
+  animation: subtleSliceCyan 340ms steps(1, end) both;
+}
+.glitch-tagline.is-glitching::after {
+  animation: subtleSliceRed 340ms steps(1, end) both;
+}
+
+/* Scroll cue preset (~320ms, crisp & quiet) */
+.glitch-scroll.is-glitching {
+  animation: subtleJitter 320ms steps(1, end) both;
+}
+.glitch-scroll.is-glitching::before {
+  animation: subtleSliceCyan 320ms steps(1, end) both;
+}
+.glitch-scroll.is-glitching::after {
+  animation: subtleSliceRed 320ms steps(1, end) both;
+}
+
+@keyframes wordmarkJitter {
+  0% { transform: translateX(0); opacity: 1; }
+  12% { transform: translateX(-2px); opacity: 0.9; }
+  28% { transform: translateX(3px); opacity: 1; }
+  45% { transform: translateX(-1px); opacity: 0.86; }
+  64% { transform: translateX(2px); opacity: 0.96; }
+  82% { transform: translateX(-1px); opacity: 1; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes wordmarkSliceCyan {
+  0% { opacity: 0; transform: translateX(0); clip-path: inset(0 0 100% 0); }
+  12% { opacity: 0.65; transform: translateX(-5px); clip-path: inset(12% 0 64% 0); }
+  28% { opacity: 0.55; transform: translateX(3px); clip-path: inset(56% 0 18% 0); }
+  45% { opacity: 0.7; transform: translateX(-4px); clip-path: inset(30% 0 42% 0); }
+  64% { opacity: 0.45; transform: translateX(2px); clip-path: inset(72% 0 8% 0); }
+  82% { opacity: 0.35; transform: translateX(-2px); clip-path: inset(8% 0 74% 0); }
+  100% { opacity: 0; transform: translateX(0); clip-path: inset(0 0 100% 0); }
+}
+
+@keyframes wordmarkSliceRed {
+  0% { opacity: 0; transform: translateX(0); clip-path: inset(100% 0 0 0); }
+  12% { opacity: 0.6; transform: translateX(4px); clip-path: inset(48% 0 24% 0); }
+  28% { opacity: 0.55; transform: translateX(-3px); clip-path: inset(16% 0 58% 0); }
+  45% { opacity: 0.65; transform: translateX(4px); clip-path: inset(68% 0 10% 0); }
+  64% { opacity: 0.4; transform: translateX(-2px); clip-path: inset(34% 0 40% 0); }
+  82% { opacity: 0.3; transform: translateX(2px); clip-path: inset(58% 0 22% 0); }
+  100% { opacity: 0; transform: translateX(0); clip-path: inset(100% 0 0 0); }
+}
+
+@keyframes subtleJitter {
+  0% { transform: translateX(0); }
+  20% { transform: translateX(-1.5px); }
+  45% { transform: translateX(2px); }
+  75% { transform: translateX(-1px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes subtleSliceCyan {
+  0% { opacity: 0; transform: translateX(0); clip-path: inset(0 0 100% 0); }
+  20% { opacity: 0.45; transform: translateX(-2.5px); clip-path: inset(10% 0 52% 0); }
+  50% { opacity: 0.38; transform: translateX(2px); clip-path: inset(48% 0 16% 0); }
+  78% { opacity: 0.25; transform: translateX(-1px); clip-path: inset(25% 0 40% 0); }
+  100% { opacity: 0; transform: translateX(0); clip-path: inset(0 0 100% 0); }
+}
+
+@keyframes subtleSliceRed {
+  0% { opacity: 0; transform: translateX(0); clip-path: inset(100% 0 0 0); }
+  20% { opacity: 0.42; transform: translateX(2.5px); clip-path: inset(46% 0 14% 0); }
+  50% { opacity: 0.35; transform: translateX(-2px); clip-path: inset(14% 0 50% 0); }
+  78% { opacity: 0.22; transform: translateX(1px); clip-path: inset(35% 0 32% 0); }
+  100% { opacity: 0; transform: translateX(0); clip-path: inset(100% 0 0 0); }
 }
 
 @keyframes titleReveal {
   from {
     opacity: 0;
     transform: translateY(calc(-6vh + 10px));
-    letter-spacing: 0.19em;
   }
   to {
     opacity: 1;
     transform: translateY(-6vh);
-    letter-spacing: 0.14em;
   }
 }
 
@@ -141,16 +264,6 @@ body,
   }
   100% {
     transform: translate3d(2.5%, 2%, 0) scale(1.06);
-  }
-}
-
-@keyframes scrollBreathe {
-  0%,
-  100% {
-    opacity: 0.38;
-  }
-  50% {
-    opacity: 0.68;
   }
 }
 
@@ -172,14 +285,17 @@ body,
 @media (prefers-reduced-motion: reduce) {
   .cinema-light,
   .cinema-identity,
-  .cinema-scroll {
+  .glitch-target,
+  .glitch-target::before,
+  .glitch-target::after {
     animation: none !important;
   }
   .cinema-identity {
     opacity: 1;
     transform: translateY(-6vh);
   }
-  .cinema-scroll {
-    opacity: 0.52;
+  .glitch-target::before,
+  .glitch-target::after {
+    opacity: 0 !important;
   }
 }
