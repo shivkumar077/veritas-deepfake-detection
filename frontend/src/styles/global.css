@@ -30,17 +30,17 @@ body,
   user-select: none;
 }
 
-/* Futuristic neon megacity backdrop with slow cinematic camera breath */
+/* Futuristic neon megacity backdrop with gentle left-right-left pan */
 .cinema-city-bg,
 .cinema-city-fg {
   position: absolute;
-  inset: -2%;
+  inset: -4%;
   background-size: cover;
   background-position: center 42%;
   background-repeat: no-repeat;
   pointer-events: none;
   will-change: transform;
-  animation: cityCameraDrift 34s ease-in-out infinite alternate;
+  animation: cityCameraDrift 20s ease-in-out infinite alternate;
 }
 
 .cinema-city-bg {
@@ -344,11 +344,11 @@ body,
 .cinema-wordmark {
   margin: 0;
   font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(2.85rem, 8.8vw, 7.4rem);
-  line-height: 0.92;
-  letter-spacing: 0.14em;
-  padding-left: 0.14em;
+  font-weight: 500;
+  font-size: clamp(2.65rem, 8.2vw, 6.9rem);
+  line-height: 0.94;
+  letter-spacing: 0.16em;
+  padding-left: 0.16em;
   /* Warm atmospheric ivory with delicate cyan/crimson city reflections */
   color: #e6dfd3;
   text-shadow:
@@ -369,16 +369,16 @@ body,
   text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
 }
 
-/* Lower-middle subtle scroll affordance (~76-80% down viewport) */
+/* Lower scroll affordance positioned cleanly near the bottom */
 .cinema-scroll-wrap {
   position: absolute;
-  bottom: clamp(14%, 18vh, 21%);
+  bottom: clamp(4.5%, 6.5vh, 8.5%);
   left: 50%;
   transform: translateX(-50%);
   z-index: 5;
-  padding: 0.35rem 0.9rem;
+  padding: 0.4rem 1rem;
   border-radius: 999px;
-  background: radial-gradient(ellipse at center, rgba(5, 6, 8, 0.65) 0%, transparent 80%);
+  background: radial-gradient(ellipse at center, rgba(5, 6, 8, 0.72) 0%, transparent 82%);
 }
 
 .cinema-scroll {
@@ -747,10 +747,10 @@ body,
 
 @keyframes cityCameraDrift {
   0% {
-    transform: scale(1) translate3d(-0.6%, 0, 0);
+    transform: translate3d(-1.8%, 0, 0) scale(1.01);
   }
   100% {
-    transform: scale(1.035) translate3d(0.6%, -0.5%, 0);
+    transform: translate3d(1.8%, 0, 0) scale(1.01);
   }
 }
 
