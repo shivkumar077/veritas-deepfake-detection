@@ -8,6 +8,11 @@ here avoids scattering hardcoded values across the app, validator, and tests.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
+
+PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent
+DEFAULT_MODEL_PATH: Path = PROJECT_ROOT / "models" / "mobilenetv2_best.keras"
+DEFAULT_CLASSIFICATION_THRESHOLD: float = 0.5
 
 # ---------------------------------------------------------------------------
 # Upload & resource-protection limits
