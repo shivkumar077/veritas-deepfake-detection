@@ -1,0 +1,48 @@
+:root {
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --transition-theme: background-color 260ms ease, color 260ms ease, border-color 260ms ease;
+}
+
+/* Primary Theme: Genuinely Dark Forensics Lab */
+:root[data-theme='dark'] {
+  --bg: #050607;
+  --surface: #0a0d10;
+  --elevated: #10151a;
+  --text: #f4f6f8;
+  --text-muted: #929da8;
+  --accent: #75e5f2;
+  --accent-dim: rgba(117, 229, 242, 0.14);
+  --warning: #f0a66b;
+  --warning-dim: rgba(240, 166, 107, 0.14);
+  --danger: #f27575;
+  --danger-dim: rgba(242, 117, 117, 0.14);
+  --ok: #6ee7b7;
+  --ok-dim: rgba(110, 231, 183, 0.12);
+  --border: #1b222a;
+  --border-strong: #2a3440;
+}
+
+/* Editorial Light Mode */
+:root[data-theme='light'] {
+  --bg: #f5f3ee;
+  --surface: #eceae3;
+  --elevated: #ffffff;
+  --text: #171b20;
+  --text-muted: #69717a;
+  --accent: #087e91;
+  --accent-dim: rgba(8, 126, 145, 0.11);
+  --warning: #b86a32;
+  --warning-dim: rgba(184, 106, 50, 0.12);
+  --danger: #b83232;
+  --danger-dim: rgba(184, 50, 50, 0.11);
+  --ok: #157a55;
+  --ok-dim: rgba(21, 122, 85, 0.11);
+  --border: #d8d3c8;
+  --border-strong: #bfb8aa;
+}

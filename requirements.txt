@@ -33,8 +33,11 @@ seaborn>=0.13.0,<1.0.0
 # Progress bars
 tqdm>=4.66.0,<5.0.0
 
-# Web interface (planned for later phase)
+# Web interface & API backend
 streamlit>=1.36.0,<2.0.0
+fastapi>=0.115.0,<1.0.0
+uvicorn>=0.30.0,<1.0.0
+python-multipart>=0.0.9,<1.0.0
 
 # Notebooks (for exploration, preprocessing, training & evaluation)
 jupyter>=1.0.0,<2.0.0
